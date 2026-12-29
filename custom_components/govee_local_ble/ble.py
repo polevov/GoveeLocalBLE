@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from typing import Any
 
 from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
@@ -15,25 +16,44 @@ from .const import (
     DOMAIN,
     FRAME_DELAY_SEC,
     MODEL_AUTO,
+    MODEL_H1630,
     MODEL_H6022,
     MODEL_R1630,
     NOTIFY_CHAR_UUID,
+    OFFICIAL_MODEL_NAMES,
     RGB_MODE_RGBIC,
 )
 
 _LOGGER = logging.getLogger(__name__)
+_SKU_RE = re.compile(r"(?:^|[_\-\s])([HR][0-9A-Z]{4})(?:$|[_\-\s])")
 
 
 def detect_model_from_name(name: str | None) -> str:
-    """Detect Govee SKU (H6022 / R1630) from Bluetooth local name."""
+    """Detect Govee SKU from Bluetooth local name (e.g. Govee_H6022_1234 -> H6022)."""
     if not name:
         return MODEL_AUTO
     upper = name.upper()
     if "H6022" in upper:
         return MODEL_H6022
-    if "R1630" in upper or "H1630" in upper or "LANTERN" in upper:
+    if "R1630" in upper:
         return MODEL_R1630
+    if "H1630" in upper or "LANTERN" in upper:
+        return MODEL_H1630
+    match = _SKU_RE.search(upper)
+    if match:
+        return match.group(1)
     return MODEL_AUTO
+
+
+def get_official_model_name(model: str) -> str:
+    """Return official Govee product name for known SKUs, or formatted SKU label."""
+    code = model.strip().upper()
+    if not code or code == MODEL_AUTO.upper():
+        return "BLE (Local)"
+    official = OFFICIAL_MODEL_NAMES.get(code)
+    if official:
+        return f"{code} — {official}"
+    return code
 
 
 def build_packet(payload: list[int]) -> bytes:

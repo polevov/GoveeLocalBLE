@@ -23,8 +23,10 @@ from .const import (
     CONF_RGB_MODE,
     DOMAIN,
     MODEL_AUTO,
+    MODEL_H1630,
     MODEL_H6022,
     MODEL_R1630,
+    OFFICIAL_MODEL_NAMES,
     RGB_MODE_RGBIC,
     RGB_MODE_STANDARD,
 )
@@ -32,9 +34,10 @@ from .const import (
 NAME_PREFIXES = ("govee", "ihoment", "gbk")
 
 MODEL_OPTIONS = {
-    MODEL_AUTO: "Авто (определить по имени)",
-    MODEL_H6022: "H6022 — Table Lamp 2",
-    MODEL_R1630: "R1630 / H1630 — Lantern Floor Lamp",
+    MODEL_AUTO: "Авто (определить по имени Bluetooth)",
+    MODEL_H6022: f"{MODEL_H6022} — {OFFICIAL_MODEL_NAMES[MODEL_H6022]}",
+    MODEL_R1630: f"{MODEL_R1630} — {OFFICIAL_MODEL_NAMES[MODEL_R1630]}",
+    MODEL_H1630: f"{MODEL_H1630} — {OFFICIAL_MODEL_NAMES[MODEL_H1630]}",
 }
 
 
@@ -103,7 +106,7 @@ class GoveeLocalBleConfigFlow(ConfigFlow, domain=DOMAIN):
                     vol.Required(CONF_MODEL, default=detected_model): vol.In(MODEL_OPTIONS),
                     vol.Required(CONF_RGB_MODE, default=RGB_MODE_RGBIC): vol.In(
                         {
-                            RGB_MODE_RGBIC: "RGBIC (0x0D) — H6022 / R1630",
+                            RGB_MODE_RGBIC: "RGBIC (0x0D)",
                             RGB_MODE_STANDARD: "Classic (0x02)",
                         }
                     ),
@@ -185,7 +188,7 @@ class GoveeLocalBleConfigFlow(ConfigFlow, domain=DOMAIN):
                     vol.Required(CONF_MODEL, default=MODEL_AUTO): vol.In(MODEL_OPTIONS),
                     vol.Required(CONF_RGB_MODE, default=RGB_MODE_RGBIC): vol.In(
                         {
-                            RGB_MODE_RGBIC: "RGBIC (0x0D) — H6022 / R1630",
+                            RGB_MODE_RGBIC: "RGBIC (0x0D)",
                             RGB_MODE_STANDARD: "Classic (0x02)",
                         }
                     ),

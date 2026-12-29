@@ -201,7 +201,7 @@ export function App() {
                   Проверенные модели
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#9AA3B2]">
-                  Table Lamp 2 (<span className="font-mono text-xs text-[#D6DBE3]">H6022</span> — 96 сцен) и Lantern Floor Lamp (<span className="font-mono text-xs text-[#D6DBE3]">R1630 / H1630</span> — 107 сцен).
+                  <span className="font-mono text-xs text-[#D6DBE3]">H6022</span> — Govee Table Lamp 2 (96 сцен), <span className="font-mono text-xs text-[#D6DBE3]">R1630</span> — Govee Lantern Floor Lamp S и <span className="font-mono text-xs text-[#D6DBE3]">H1630</span> — Govee Lantern Floor Lamp (107 сцен).
                 </p>
               </div>
               <div>

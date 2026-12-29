@@ -13,6 +13,13 @@ CONF_ENABLE_POLLING = "enable_polling"
 MODEL_AUTO = "auto"
 MODEL_H6022 = "H6022"
 MODEL_R1630 = "R1630"
+MODEL_H1630 = "H1630"
+
+OFFICIAL_MODEL_NAMES = {
+    MODEL_H6022: "Govee Table Lamp 2",
+    MODEL_R1630: "Govee Lantern Floor Lamp S",
+    MODEL_H1630: "Govee Lantern Floor Lamp",
+}
 
 RGB_MODE_RGBIC = "rgbic"
 RGB_MODE_STANDARD = "standard"
@@ -29,4 +36,5 @@ SCENES_FALLBACK = "scenes.json"
 SCENES_BY_MODEL = {
     MODEL_H6022: "scenes_H6022.json",
     MODEL_R1630: "scenes_R1630.json",
+    MODEL_H1630: "scenes_H1630.json",
 }

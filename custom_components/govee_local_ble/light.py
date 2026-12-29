@@ -26,6 +26,7 @@ from .ble import (
     build_power_packet,
     build_rgb_packet,
     detect_model_from_name,
+    get_official_model_name,
 )
 from .const import (
     BRI_SCALE_PERCENT,
@@ -37,6 +38,7 @@ from .const import (
     CONF_RGB_MODE,
     DOMAIN,
     MODEL_AUTO,
+    MODEL_H1630,
     MODEL_H6022,
     MODEL_R1630,
     POLL_INTERVAL_SEC,
@@ -95,7 +97,7 @@ class GoveeLocalBleLight(LightEntity):
         self._attr_unique_id = self._address
         self._attr_icon = (
             "mdi:floor-lamp"
-            if self._model == MODEL_R1630
+            if self._model in (MODEL_R1630, MODEL_H1630)
             else "mdi:lamp"
             if self._model == MODEL_H6022
             else "mdi:lightbulb"
@@ -126,13 +128,12 @@ class GoveeLocalBleLight(LightEntity):
 
     @property
     def device_info(self) -> DeviceInfo:
-        model_label = self._model if self._model != MODEL_AUTO else "BLE (Local)"
         return DeviceInfo(
             identifiers={(DOMAIN, self._address)},
             connections={(CONNECTION_BLUETOOTH, self._address)},
             name=self._device_name,
             manufacturer="Govee",
-            model=model_label,
+            model=get_official_model_name(self._model),
         )
 
     def update_scenes(self, all_scenes: dict[str, dict[str, list[str]]]) -> None:

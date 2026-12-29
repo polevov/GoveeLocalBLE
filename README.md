@@ -5,8 +5,9 @@
 Локальная интеграция для **Home Assistant** для управления лампами **Govee** по Bluetooth LE напрямую через штатный **ESPHome Bluetooth Proxy** (без облака Govee, без HACS-надстроек вроде Pyscript и без правок YAML на ESP32).
 
 Проверено на моделях:
-- **Govee Table Lamp 2 (`H6022`)** — 96 сцен (все переведены на русский)
-- **Govee Lantern Floor Lamp (`R1630` / `H1630`)** — 107 сцен (все переведены на русский)
+- **`H6022` — Govee Table Lamp 2** — 96 сцен (все переведены на русский)
+- **`R1630` — Govee Lantern Floor Lamp S** — 107 сцен (все переведены на русский)
+- **`H1630` — Govee Lantern Floor Lamp** — 107 сцен (все переведены на русский)
 
 ## Что умеет
 - Автоматическое обнаружение ламп через `bluetooth_proxy` (`esp32_ble_tracker:` + `bluetooth_proxy: active: true`)
