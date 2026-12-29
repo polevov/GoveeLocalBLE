@@ -70,6 +70,8 @@ _GENERIC_SCENE_RULE: tuple[int, tuple[tuple[bytes, bytes], ...]] = (
 )
 SCENE_PREFIX_RULES: dict[str, tuple[int, tuple[tuple[bytes, bytes], ...]]] = {
     "H6022": (0xA3, ((b"\x41", b"\x58\x5A"), (b"\x00", b"\x04"))),
+    "R1630": (0xA3, ((b"\x50", b"\x58"),)),
+    "H1630": (0xA3, ((b"\x50", b"\x58"),)),
     "H6066": (0xA3, ((b"\x12\x00\x00\x00\x00", b"\x04"), (b"\x1D", b""))),
     "H6065": (
         0xA3,
