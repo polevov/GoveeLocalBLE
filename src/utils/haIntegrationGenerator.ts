@@ -14,6 +14,7 @@ import enJson from '../../custom_components/govee_local_ble/translations/en.json
 import hacsJson from '../../hacs.json?raw';
 import readmeMd from '../../README.md?raw';
 import validateYml from '../../.github/workflows/validate.yml?raw';
+import releaseYml from '../../.github/workflows/release.yml?raw';
 
 import iconPngUrl from '../../custom_components/govee_local_ble/brand/icon.png';
 import icon2xPngUrl from '../../custom_components/govee_local_ble/brand/icon@2x.png';
@@ -40,13 +41,14 @@ export const INTEGRATION_FILES: IntegrationFileEntry[] = [
   {path: 'hacs.json', content: hacsJson, group: 'repository'},
   {path: 'README.md', content: readmeMd, group: 'repository'},
   {path: '.github/workflows/validate.yml', content: validateYml, group: 'repository'},
+  {path: '.github/workflows/release.yml', content: releaseYml, group: 'repository'},
 ];
 
 export const INTEGRATION_VERSION = (() => {
   try {
-    return (JSON.parse(manifestJson) as {version?: string}).version || '1.4.0';
+    return (JSON.parse(manifestJson) as {version?: string}).version || '1.0.0.0';
   } catch {
-    return '1.4.0';
+    return '1.0.0.0';
   }
 })();
 

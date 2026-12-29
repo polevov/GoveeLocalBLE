@@ -244,7 +244,7 @@ export function App() {
                 </li>
                 <li>
                   <span className="mr-2 font-mono text-xs text-amber-400">04</span>
-                  Для автообновлений поднимайте <span className="font-mono text-xs text-white">&quot;version&quot;</span> в <span className="font-mono text-xs text-white">manifest.json</span> и создавайте новый Release/тег в GitHub (например <span className="font-mono text-xs text-white">v1.4.1</span>) — HACS сам предложит обновиться.
+                  Версия в формате <span className="font-mono text-xs text-white">1.0.0.0</span> обновляется автоматически: workflow <span className="font-mono text-xs text-white">.github/workflows/release.yml</span> сам поднимает четвёртое число (<span className="font-mono text-xs text-white">1.0.0.0 → 1.0.0.1</span>), обновляет <span className="font-mono text-xs text-white">manifest.json</span> и создаёт GitHub Release — HACS показывает номер версии вместо хэша коммита. В GitHub включите <strong className="font-medium text-white">Settings → Actions → General → Workflow permissions → Read and write permissions</strong>.
                 </li>
               </ol>
               <p className="text-xs text-[#7D8594]">
