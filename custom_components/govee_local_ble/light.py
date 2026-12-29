@@ -148,9 +148,8 @@ class GoveeLocalBleLight(LightEntity):
             entities.remove(self)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        frames: list[bytes] = []
-        if not self._attr_is_on or not kwargs:
-            frames.append(build_power_packet(True))
+        # Always prepend power-on so a stale cached state never prevents waking the lamp
+        frames: list[bytes] = [build_power_packet(True)]
 
         if ATTR_BRIGHTNESS in kwargs:
             bri = int(kwargs[ATTR_BRIGHTNESS])

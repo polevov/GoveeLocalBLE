@@ -116,14 +116,18 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     return True
 
 
+async def _fetch_missing_scenes_bg(hass: HomeAssistant, model: str) -> None:
+    await async_fetch_and_save_scenes(hass, model, Path(__file__).parent, translate_ru=True)
+    await async_reload_scenes(hass)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Govee Local BLE from a config entry (auto-fetches missing scenes once)."""
+    """Set up Govee Local BLE from a config entry (auto-fetches missing scenes in background)."""
     all_scenes = await async_reload_scenes(hass)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     model = str(entry.data.get(CONF_MODEL, MODEL_AUTO)).strip().upper()
     if model and model != MODEL_AUTO.upper() and not all_scenes.get(model):
-        await async_fetch_and_save_scenes(hass, model, Path(__file__).parent, translate_ru=True)
-        await async_reload_scenes(hass)
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        hass.async_create_task(_fetch_missing_scenes_bg(hass, model))
     return True
 
 
