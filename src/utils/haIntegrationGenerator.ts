@@ -3,6 +3,7 @@ import JSZip from 'jszip';
 import manifestJson from '../../custom_components/govee_local_ble/manifest.json?raw';
 import constPy from '../../custom_components/govee_local_ble/const.py?raw';
 import blePy from '../../custom_components/govee_local_ble/ble.py?raw';
+import cryptoPy from '../../custom_components/govee_local_ble/crypto.py?raw';
 import sceneFetcherPy from '../../custom_components/govee_local_ble/scene_fetcher.py?raw';
 import initPy from '../../custom_components/govee_local_ble/__init__.py?raw';
 import configFlowPy from '../../custom_components/govee_local_ble/config_flow.py?raw';
@@ -32,6 +33,7 @@ export const INTEGRATION_FILES: IntegrationFileEntry[] = [
   {path: 'custom_components/govee_local_ble/__init__.py', content: initPy, group: 'integration'},
   {path: 'custom_components/govee_local_ble/const.py', content: constPy, group: 'integration'},
   {path: 'custom_components/govee_local_ble/ble.py', content: blePy, group: 'integration'},
+  {path: 'custom_components/govee_local_ble/crypto.py', content: cryptoPy, group: 'integration'},
   {path: 'custom_components/govee_local_ble/scene_fetcher.py', content: sceneFetcherPy, group: 'integration'},
   {path: 'custom_components/govee_local_ble/config_flow.py', content: configFlowPy, group: 'integration'},
   {path: 'custom_components/govee_local_ble/light.py', content: lightPy, group: 'integration'},
