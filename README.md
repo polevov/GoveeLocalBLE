@@ -61,11 +61,94 @@
 
 ## Карточки Lovelace и настройки эффектов
 
-Готовые карточки для дашборда Home Assistant (без `button_type: name`, с точными русскими названиями сцен и отдельными хэшами pop-up) сохранены в папке [`dashboards/`](dashboards/README.md):
+Готовые карточки для дашборда Home Assistant сохранены в папке [`dashboards/`](dashboards/README.md):
 
-- [`dashboards/floor_lamp_r1630.yaml`](dashboards/floor_lamp_r1630.yaml) — `R1630` (`light.gostinaia_floor_lamp`, 107 сцен, `#gfl-*`)
-- [`dashboards/table_lamp_h6022.yaml`](dashboards/table_lamp_h6022.yaml) — `H6022` (`light.lanmy_v_spalne`, 96 сцен, `#sp-*`)
+- [`dashboards/floor_lamp_r1630.yaml`](dashboards/floor_lamp_r1630.yaml) — `R1630` (`light.gostinaia_floor_lamp`, 107 русских сцен, хэши `#gfl-*`)
+- [`dashboards/table_lamp_h6022.yaml`](dashboards/table_lamp_h6022.yaml) — `H6022` (`light.lanmy_v_spalne`, 96 русских сцен, хэши `#sp-*`)
 - [`dashboards/effects_config.yaml`](dashboards/effects_config.yaml) — сводка настроек эффектов (шифрование v1/v2, префиксы `0xA3`, сервисы)
+
+### Требуемые карточки из Маркетплейса / HACS
+
+- `custom:mushroom-chips-card` (**Mushroom**)
+- `custom:bubble-card` (**Bubble Card**)
+- `custom:button-card` (**Button Card**)
+
+### Как добавить карточку
+
+1. Откройте дашборд в Home Assistant → **Редактировать → Добавить карточку → Вручную**.
+2. Вставьте содержимое `floor_lamp_r1630.yaml` или `table_lamp_h6022.yaml` целиком и сохраните.
+3. При необходимости замените `entity_id` на имя вашей лампы или группы.
+
+Нюансы:
+- У каждой карточки свои уникальные хэши pop-up (`#gfl-*` для торшера и `#sp-*` для ламп в спальне), чтобы окна не конфликтовали на одном дашборде.
+- Параметр `button_type: name` убран из блоков `custom:bubble-card` (`pop-up`), чтобы избежать ошибки валидации в новых версиях Bubble Card.
+- В карточках используются точные русские названия из `effect_list`, а музыкальные эффекты `Music: *` исключены, так как их нет в библиотеках `R1630` и `H6022`.
+
+## Интеграция с Яндекс (Умный дом Яндекса / Алиса)
+
+Для проброса эффектов через [`yandex_smart_home`](https://docs.yaha-cloud.ru/) необходимо сопоставить фиксированные ключи сцен Яндекса с точными **русскими** названиями эффектов из `effect_list` (значения указываются **списком** `["..."]`).
+
+Добавьте в `configuration.yaml` (пример для `R1630` и `H6022`):
+
+```yaml
+yandex_smart_home:
+  entity_config:
+    light.gostinaia_floor_lamp:  # R1630
+      type: light
+      name: "Floor lamp"
+      modes:
+        scene:
+          reading: ["Чтение"]
+          party: ["Вечеринка"]
+          night: ["Ночь"]
+          sunset: ["Закат"]
+          sunrise: ["Рассвет"]
+          ocean: ["Глубокое море"]
+          alarm: ["Гроза"]
+          candle: ["Свет свечи"]
+          dinner: ["Ужин"]
+          fantasy: ["Страна грёз"]
+          garland: ["Рождество"]
+          jungle: ["Лес"]
+          movie: ["Переливы света"]
+          neon: ["Радуга"]
+          rest: ["Отдых"]
+          romance: ["Романтика"]
+          siren: ["Сирена"]
+          alice: ["Северное сияние"]
+
+    light.spalnia_table_lamp_1:  # H6022 (для второй лампы продублируйте блок)
+      type: light
+      name: "Table Lamp 1"
+      modes:
+        scene:
+          reading: ["Чтение"]
+          party: ["Радостный"]
+          night: ["Ночь"]
+          sunset: ["Закат"]
+          sunrise: ["Рассвет"]
+          ocean: ["Океан"]
+          alarm: ["Вспышка"]
+          candle: ["Огонь"]
+          dinner: ["Ароматы кухни"]
+          fantasy: ["Страна грёз"]
+          garland: ["Рождество"]
+          jungle: ["Лес"]
+          movie: ["Градиент"]
+          neon: ["Радуга"]
+          rest: ["Успокаивающий"]
+          romance: ["День святого Валентина"]
+          siren: ["Сердцебиение"]
+          alice: ["Северное сияние"]
+```
+
+После правки `configuration.yaml`:
+1. Полностью перезапустите Home Assistant (или перезагрузите YAML `yandex_smart_home`).
+2. В приложении **«Дом с Алисой»** откройте настройки привязанного навыка/интеграции и нажмите **«Обновить список устройств»** (простое обновление свайпом вниз не подтягивает новые сцены).
+
+Ограничения и частые проблемы:
+- Протокол Яндекса (`color_setting.scene`) поддерживает **только 18 стандартных сцен** — вывести все 96/107 эффектов в карточку лампы нельзя; дополнительные эффекты можно запускать через отдельные скрипты Home Assistant.
+- Если часть из 18 сцен не появилась, проверьте атрибут `effect_list` в **Инструментах разработчика → Состояния** (должны быть русские названия; если там английские — вызовите `govee_local_ble.fetch_scenes` с `translate_ru: true`) и журнал HA на строки `Unsupported mode`.
 
 ## Диагностика
 

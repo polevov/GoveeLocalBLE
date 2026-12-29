@@ -5,9 +5,11 @@ import {
   Download,
   FileCode2,
   FolderGit2,
+  LayoutGrid,
   RefreshCw,
   Terminal,
   BookOpen,
+  Mic,
 } from 'lucide-react';
 import {
   downloadHaIntegrationZip,
@@ -27,6 +29,56 @@ const FETCH_SCENES_SNIPPET = `action: govee_local_ble.fetch_scenes
 data:
   sku: R1630          # пусто = все добавленные модели
   translate_ru: true  # автоперевод названий на русский`;
+
+const YANDEX_SNIPPET = `yandex_smart_home:
+  entity_config:
+    light.gostinaia_floor_lamp:  # R1630
+      type: light
+      name: "Floor lamp"
+      modes:
+        scene:
+          reading: ["Чтение"]
+          party: ["Вечеринка"]
+          night: ["Ночь"]
+          sunset: ["Закат"]
+          sunrise: ["Рассвет"]
+          ocean: ["Глубокое море"]
+          alarm: ["Гроза"]
+          candle: ["Свет свечи"]
+          dinner: ["Ужин"]
+          fantasy: ["Страна грёз"]
+          garland: ["Рождество"]
+          jungle: ["Лес"]
+          movie: ["Переливы света"]
+          neon: ["Радуга"]
+          rest: ["Отдых"]
+          romance: ["Романтика"]
+          siren: ["Сирена"]
+          alice: ["Северное сияние"]
+
+    light.spalnia_table_lamp_1:  # H6022 (для второй лампы продублируйте блок)
+      type: light
+      name: "Table Lamp 1"
+      modes:
+        scene:
+          reading: ["Чтение"]
+          party: ["Радостный"]
+          night: ["Ночь"]
+          sunset: ["Закат"]
+          sunrise: ["Рассвет"]
+          ocean: ["Океан"]
+          alarm: ["Вспышка"]
+          candle: ["Огонь"]
+          dinner: ["Ароматы кухни"]
+          fantasy: ["Страна грёз"]
+          garland: ["Рождество"]
+          jungle: ["Лес"]
+          movie: ["Градиент"]
+          neon: ["Радуга"]
+          rest: ["Успокаивающий"]
+          romance: ["День святого Валентина"]
+          siren: ["Сердцебиение"]
+          alice: ["Северное сияние"]`;
 
 const SSH_CHECK_SNIPPET = `ls -la /config/custom_components/govee_local_ble/
 ha core logs | grep -iE "govee_local_ble|bleak|bluetooth_proxy" | tail -n 30`;
@@ -297,9 +349,48 @@ export function App() {
 
             <section className="space-y-3 border-t border-white/[0.08] pt-8">
               <div className="flex items-center gap-2">
+                <LayoutGrid className="h-4 w-4 text-amber-400" />
+                <h2 className="font-display text-lg font-semibold text-white">
+                  5. Настройка карточек Lovelace
+                </h2>
+              </div>
+              <p className="text-sm text-[#9AA3B2]">
+                Готовые YAML-карточки лежат в папке <span className="font-mono text-xs text-white">dashboards/</span>: <span className="font-mono text-xs text-[#D6DBE3]">floor_lamp_r1630.yaml</span> (<span className="font-mono text-xs text-[#D6DBE3]">R1630</span>, 107 сцен, хэши <span className="font-mono text-xs text-[#D6DBE3]">#gfl-*</span>) и <span className="font-mono text-xs text-[#D6DBE3]">table_lamp_h6022.yaml</span> (<span className="font-mono text-xs text-[#D6DBE3]">H6022</span>, 96 сцен, хэши <span className="font-mono text-xs text-[#D6DBE3]">#sp-*</span>). Сводка префиксов эффектов — в <span className="font-mono text-xs text-[#D6DBE3]">effects_config.yaml</span>.
+              </p>
+              <ol className="space-y-2 text-sm leading-relaxed text-[#C4CBD6]">
+                <li>
+                  Установите из Маркетплейса / HACS карточки <strong className="font-medium text-white">Mushroom</strong> (<span className="font-mono text-xs text-white">mushroom-chips-card</span>), <strong className="font-medium text-white">Bubble Card</strong> (<span className="font-mono text-xs text-white">bubble-card</span>) и <strong className="font-medium text-white">Button Card</strong> (<span className="font-mono text-xs text-white">button-card</span>).
+                </li>
+                <li>
+                  Откройте дашборд → <strong className="font-medium text-white">Редактировать → Добавить карточку → Вручную</strong>, вставьте YAML целиком и при необходимости замените <span className="font-mono text-xs text-white">entity_id</span>.
+                </li>
+                <li>
+                  У каждой лампы свои уникальные хэши pop-up, а параметр <span className="font-mono text-xs text-white">button_type: name</span> убран из <span className="font-mono text-xs text-white">pop-up</span>, чтобы избежать ошибок валидации.
+                </li>
+              </ol>
+            </section>
+
+            <section className="space-y-3 border-t border-white/[0.08] pt-8">
+              <div className="flex items-center gap-2">
+                <Mic className="h-4 w-4 text-amber-400" />
+                <h2 className="font-display text-lg font-semibold text-white">
+                  6. Интеграция с Яндекс (Алиса)
+                </h2>
+              </div>
+              <p className="text-sm text-[#9AA3B2]">
+                В <span className="font-mono text-xs text-white">yandex_smart_home</span> указывайте точные <strong className="font-medium text-white">русские</strong> названия из <span className="font-mono text-xs text-[#D6DBE3]">effect_list</span> в формате списка <span className="font-mono text-xs text-[#D6DBE3]">["..."]</span>:
+              </p>
+              <CodeBlock code={YANDEX_SNIPPET} language="yaml" />
+              <p className="text-xs leading-relaxed text-[#8E96A4]">
+                После правки <span className="font-mono">configuration.yaml</span> перезапустите Home Assistant и в «Доме с Алисой» нажмите <strong className="font-medium text-[#D6DBE3]">«Обновить список устройств»</strong> внутри настроек навыка. Протокол Яндекса поддерживает только 18 стандартных сцен; остальные эффекты запускаются через отдельные скрипты HA.
+              </p>
+            </section>
+
+            <section className="space-y-3 border-t border-white/[0.08] pt-8">
+              <div className="flex items-center gap-2">
                 <Terminal className="h-4 w-4 text-amber-400" />
                 <h2 className="font-display text-lg font-semibold text-white">
-                  5. Диагностика через SSH
+                  7. Диагностика через SSH
                 </h2>
               </div>
               <CodeBlock code={SSH_CHECK_SNIPPET} language="bash" />
