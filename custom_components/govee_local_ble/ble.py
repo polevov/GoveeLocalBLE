@@ -226,6 +226,12 @@ async def async_send_frames(
                     return False
 
                 client = None
+                notify_started = False
+                replies: list[str] = []
+
+                def _on_cmd_notify(_sender: Any, data: bytearray) -> None:
+                    replies.append(bytes(data).hex().upper())
+
                 try:
                     client = await asyncio.wait_for(
                         establish_connection(
@@ -237,14 +243,31 @@ async def async_send_frames(
                         ),
                         timeout=12.0,
                     )
+                    try:
+                        await asyncio.wait_for(
+                            client.start_notify(NOTIFY_CHAR_UUID, _on_cmd_notify),
+                            timeout=2.0,
+                        )
+                        notify_started = True
+                        await asyncio.sleep(0.05)
+                    except Exception as notify_err:  # noqa: BLE001
+                        _LOGGER.debug(
+                            "Govee Local BLE: start_notify skipped for %s (%s): %s",
+                            name,
+                            mac,
+                            notify_err,
+                        )
+
                     await asyncio.wait_for(_write_frames(client, frames), timeout=6.0)
                     _LOGGER.info(
-                        "Govee Local BLE: sent %d frame(s) to %s (%s) [first=%s, attempt=%d]",
+                        "Govee Local BLE: sent %d frame(s) to %s (%s) [first=%s, attempt=%d, notify=%s, replies=%s]",
                         len(frames),
                         name,
                         mac,
                         frames[0][:4].hex().upper(),
                         attempt,
+                        notify_started,
+                        replies or "none",
                     )
                     return True
                 except Exception as err:  # noqa: BLE001
@@ -261,6 +284,14 @@ async def async_send_frames(
                     )
                 finally:
                     if client is not None:
+                        if notify_started:
+                            try:
+                                await asyncio.wait_for(
+                                    client.stop_notify(NOTIFY_CHAR_UUID),
+                                    timeout=2.0,
+                                )
+                            except Exception:  # noqa: BLE001
+                                pass
                         try:
                             await asyncio.wait_for(client.disconnect(), timeout=3.0)
                         except Exception:  # noqa: BLE001
