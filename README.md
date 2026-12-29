@@ -1,5 +1,7 @@
 # Govee Local BLE
 
+![Govee Local BLE](custom_components/govee_local_ble/brand/icon.png)
+
 Локальная интеграция для **Home Assistant** для управления лампами **Govee** по Bluetooth LE напрямую через штатный **ESPHome Bluetooth Proxy** (без облака Govee, без HACS-надстроек вроде Pyscript и без правок YAML на ESP32).
 
 Проверено на моделях:
