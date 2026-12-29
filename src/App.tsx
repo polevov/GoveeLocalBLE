@@ -244,7 +244,7 @@ export function App() {
                 </li>
                 <li>
                   <span className="mr-2 font-mono text-xs text-amber-400">04</span>
-                  Версия в формате <span className="font-mono text-xs text-white">1.0.0.0</span> обновляется автоматически: workflow <span className="font-mono text-xs text-white">.github/workflows/release.yml</span> сам поднимает четвёртое число (<span className="font-mono text-xs text-white">1.0.0.0 → 1.0.0.1</span>), обновляет <span className="font-mono text-xs text-white">manifest.json</span> и создаёт GitHub Release — Маркетплейс показывает номер версии вместо хэша коммита. В GitHub включите <strong className="font-medium text-white">Settings → Actions → General → Workflow permissions → Read and write permissions</strong>.
+                  Версия берётся напрямую из <span className="font-mono text-xs text-white">manifest.json</span>: workflow <span className="font-mono text-xs text-white">.github/workflows/release.yml</span> не меняет файлы и не делает коммитов, а только создаёт GitHub Release <span className="font-mono text-xs text-white">v&lt;version&gt;</span> (если такого релиза ещё нет), чтобы Маркетплейс увидел обновление. В GitHub включите <strong className="font-medium text-white">Settings → Actions → General → Workflow permissions → Read and write permissions</strong>.
                 </li>
               </ol>
               <p className="text-xs text-[#7D8594]">

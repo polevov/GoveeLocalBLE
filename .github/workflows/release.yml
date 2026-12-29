@@ -1,4 +1,4 @@
-name: Auto Release
+name: Release
 
 on:
   push:
@@ -9,17 +9,12 @@ on:
       - "custom_components/govee_local_ble/**"
       - "hacs.json"
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Вручную задать версию (формат X.Y.Z.W, например 1.1.0.0). Пусто = автоинкремент"
-        required: false
-        type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: auto-release
+  group: release
   cancel-in-progress: false
 
 jobs:
@@ -33,81 +28,27 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Compute next 1.0.0.0 version and update manifest.json
+      - name: Read version from manifest.json
         id: version
-        env:
-          MANUAL_VERSION: ${{ inputs.version }}
         run: |
           python3 - <<'PY'
           import json
           import os
           import pathlib
           import re
-          import subprocess
 
           manifest_path = pathlib.Path("custom_components/govee_local_ble/manifest.json")
           manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          version = str(manifest.get("version", "")).strip().lstrip("vV")
+          if not re.match(r"^\d+(\.\d+){0,3}$", version):
+              raise SystemExit(f"Invalid version in manifest.json: {version!r}")
 
-          def parse_ver(raw: str):
-              cleaned = raw.strip().lstrip("vV")
-              if not re.match(r"^\d+(\.\d+){0,3}$", cleaned):
-                  return None
-              parts = [int(p) for p in cleaned.split(".")]
-              while len(parts) < 4:
-                  parts.append(0)
-              return tuple(parts[:4])
-
-          def fmt_ver(ver):
-              return ".".join(str(x) for x in ver)
-
-          tags_out = subprocess.check_output(["git", "tag", "--list"], text=True)
-          tag_vers = []
-          for line in tags_out.splitlines():
-              pv = parse_ver(line)
-              if pv is not None:
-                  tag_vers.append(pv)
-
-          manual = (os.environ.get("MANUAL_VERSION") or "").strip()
-          manifest_ver = parse_ver(str(manifest.get("version", "1.0.0.0"))) or (1, 0, 0, 0)
-
-          if manual:
-              next_ver = parse_ver(manual)
-              if next_ver is None:
-                  raise SystemExit(f"Invalid version format: {manual!r} (expected X.Y.Z.W)")
-          elif not tag_vers:
-              # First release uses the version from manifest.json (1.0.0.0)
-              next_ver = manifest_ver
-          else:
-              highest = max(max(tag_vers), manifest_ver)
-              next_ver = (highest[0], highest[1], highest[2], highest[3] + 1)
-
-          new_ver_str = fmt_ver(next_ver)
-          tag_str = f"v{new_ver_str}"
-
-          changed = manifest.get("version") != new_ver_str
-          if changed:
-              manifest["version"] = new_ver_str
-              manifest_path.write_text(
-                  json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
-                  encoding="utf-8",
-              )
-
+          tag = f"v{version}"
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"version={new_ver_str}\n")
-              out.write(f"tag={tag_str}\n")
-              out.write(f"changed={'true' if changed else 'false'}\n")
-
-          print(f"Prepared release {tag_str} (manifest changed={changed})")
+              out.write(f"version={version}\n")
+              out.write(f"tag={tag}\n")
+          print(f"Using manifest.json version: {tag}")
           PY
-
-      - name: Commit updated manifest.json
-        if: steps.version.outputs.changed == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add custom_components/govee_local_ble/manifest.json
-          git commit -m "chore(release): ${{ steps.version.outputs.tag }} [skip ci]"
-          git push origin "HEAD:${{ github.ref_name }}"
 
       - name: Create GitHub Release
         env:
