@@ -14,6 +14,7 @@ from .const import (
     BRI_SCALE_BYTE,
     CHAR_UUID,
     DOMAIN,
+    ENCRYPTION_CHAR_UUID,
     FRAME_DELAY_SEC,
     MODEL_AUTO,
     MODEL_H1630,
@@ -28,9 +29,14 @@ from .const import (
 from .crypto import (
     CRYPTO_AVAILABLE,
     PSK,
+    V1Session,
+    V2Handshake,
+    V2Session,
+    V2_AVAILABLE,
     build_auth_packet,
     decrypt_packet,
     encrypt_packet,
+    parse_encryption_marker,
     session_key_from_e701,
 )
 
@@ -222,17 +228,92 @@ async def _wait_decrypted(
             return plain
 
 
+async def _read_encryption_marker(client: BleakClientWithServiceCache) -> tuple[int, str]:
+    """Read Govee 2b12 encryption version marker if present."""
+    try:
+        char = client.services.get_characteristic(ENCRYPTION_CHAR_UUID)
+    except Exception:  # noqa: BLE001
+        char = None
+    if char is None:
+        return 0, "none"
+    try:
+        raw = bytes(await asyncio.wait_for(client.read_gatt_char(ENCRYPTION_CHAR_UUID), timeout=2.0))
+    except Exception as err:  # noqa: BLE001
+        return 0, f"err:{type(err).__name__}"
+    return parse_encryption_marker(raw), raw.hex().upper() or "empty"
+
+
+async def _try_v2_handshake(
+    hass: HomeAssistant,
+    mac: str,
+    name: str,
+    client: BleakClientWithServiceCache,
+    queue: asyncio.Queue[bytes],
+    max_payload: int,
+) -> tuple[V2Session | None, list[str]]:
+    """Run Govee BLE v2 AES-128-GCM handshake (e711 full or e719 split-MTU)."""
+    rx_seen: list[str] = []
+    if not V2_AVAILABLE:
+        _LOGGER.warning("Govee Local BLE: cryptography library missing for v2 on %s (%s)", name, mac)
+        return None, rx_seen
+
+    use_response = _resolve_write_with_response(client)
+    hs = V2Handshake(max_payload=max_payload)
+    try:
+        for idx, pkt in enumerate(hs.requests):
+            await client.write_gatt_char(CHAR_UUID, pkt, response=use_response)
+            if idx + 1 < len(hs.requests):
+                await asyncio.sleep(0.05)
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.debug("Govee Local BLE: v2 handshake write failed for %s (%s): %s", name, mac, err)
+        return None, rx_seen
+
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + 2.5
+    while True:
+        remaining = deadline - loop.time()
+        if remaining <= 0:
+            break
+        try:
+            raw = await asyncio.wait_for(queue.get(), timeout=remaining)
+        except asyncio.TimeoutError:
+            break
+        rx_seen.append(raw.hex().upper())
+        try:
+            session = hs.feed(raw)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Govee Local BLE: v2 handshake parse error on %s (%s): %s", name, mac, err)
+            continue
+        if session is not None:
+            await asyncio.sleep(0.06)
+            _LOGGER.info(
+                "Govee Local BLE: v2 AES-GCM session established for %s (%s, split=%s)",
+                name,
+                mac,
+                max_payload < 50,
+            )
+            return session, rx_seen
+    return None, rx_seen
+
+
 async def _try_handshake(
     hass: HomeAssistant,
     mac: str,
     name: str,
     client: BleakClientWithServiceCache,
     queue: asyncio.Queue[bytes],
-) -> bytes | None:
-    """Attempt Govee e701/e702 encrypted handshake; return session key or None for plaintext."""
+    enc_version: int,
+    max_payload: int,
+) -> tuple[Any | None, list[str]]:
+    """Negotiate v2 (when 2b12 declares v2) or v1 (e701/e702); return (session, raw_hs_replies)."""
+    if enc_version == 2:
+        session, rx_seen = await _try_v2_handshake(hass, mac, name, client, queue, max_payload)
+        return session, rx_seen
+
+    rx_seen: list[str] = []
     if not CRYPTO_AVAILABLE:
         _LOGGER.debug("Govee Local BLE: AES library unavailable, using plaintext for %s", mac)
-        return None
+        return None, rx_seen
 
     use_response = _resolve_write_with_response(client)
     try:
@@ -243,16 +324,31 @@ async def _try_handshake(
         )
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("Govee Local BLE: e701 write failed for %s (%s): %s", name, mac, err)
-        return None
+        return None, rx_seen
 
-    e701 = await _wait_decrypted(
-        queue,
-        PSK,
-        lambda p: p[0] == 0xE7 and p[1] == 0x01,
-        timeout=1.5,
-    )
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + 1.5
+    e701: bytes | None = None
+    while True:
+        remaining = deadline - loop.time()
+        if remaining <= 0:
+            break
+        try:
+            raw = await asyncio.wait_for(queue.get(), timeout=remaining)
+        except asyncio.TimeoutError:
+            break
+        rx_seen.append(raw.hex().upper())
+        if len(raw) < 20:
+            continue
+        try:
+            plain = decrypt_packet(raw[:20], PSK)
+        except Exception:  # noqa: BLE001
+            continue
+        if plain[0] == 0xE7 and plain[1] == 0x01:
+            e701 = plain
+            break
     if e701 is None:
-        return None
+        return None, rx_seen
 
     session_key = session_key_from_e701(e701)
     try:
@@ -270,10 +366,8 @@ async def _try_handshake(
     except Exception:  # noqa: BLE001
         pass
     await asyncio.sleep(0.08)
-    store = _get_store(hass)
-    store.setdefault("encrypted_macs", set()).add(mac)
-    _LOGGER.info("Govee Local BLE: e701/e702 session established for %s (%s)", name, mac)
-    return session_key
+    _LOGGER.info("Govee Local BLE: v1 e701/e702 session established for %s (%s)", name, mac)
+    return V1Session(session_key), rx_seen
 
 
 async def async_send_frames(
@@ -334,6 +428,10 @@ async def async_send_frames(
                         ),
                         timeout=12.0,
                     )
+                    enc_version, marker_hex = await _read_encryption_marker(client)
+                    mtu_size = int(getattr(client, "mtu_size", 23) or 23)
+                    max_payload = max(20, mtu_size - 3)
+
                     try:
                         await asyncio.wait_for(
                             client.start_notify(NOTIFY_CHAR_UUID, _on_cmd_notify),
@@ -349,40 +447,48 @@ async def async_send_frames(
                             notify_err,
                         )
 
-                    session_key: bytes | None = None
+                    session = None
+                    hs_rx: list[str] = []
                     if notify_started:
-                        session_key = await _try_handshake(hass, mac, name, client, notify_queue)
+                        session, hs_rx = await _try_handshake(
+                            hass, mac, name, client, notify_queue, enc_version, max_payload
+                        )
 
                     raw_replies.clear()
-                    outbound = (
-                        [encrypt_packet(f, session_key) for f in frames]
-                        if session_key is not None
-                        else frames
-                    )
+                    outbound: list[bytes] = []
+                    for frame in frames:
+                        if session is not None:
+                            outbound.extend(session.encode(frame))
+                        else:
+                            outbound.append(frame)
+
                     write_timeout = max(8.0, len(outbound) * 0.6 + 4.0)
                     await asyncio.wait_for(_write_frames(client, outbound), timeout=write_timeout)
 
                     decoded_replies: list[str] = []
                     for pkt in raw_replies:
-                        if session_key is not None and len(pkt) >= 20:
-                            try:
-                                decoded_replies.append(decrypt_packet(pkt[:20], session_key).hex().upper())
-                                continue
-                            except Exception:  # noqa: BLE001
-                                pass
+                        if session is not None:
+                            decoded = session.decode(pkt)
+                            if decoded is not None:
+                                decoded_replies.append(decoded.hex().upper())
+                            continue
                         decoded_replies.append(pkt.hex().upper())
 
                     _LOGGER.info(
-                        "Govee Local BLE: sent %d frame(s) to %s (%s) "
-                        "[first=%s, last=%s, auth=%s, attempt=%d, notify=%s, replies=%s]",
+                        "Govee Local BLE: sent %d frame(s) (%d pkts) to %s (%s) "
+                        "[first=%s, last=%s, auth=%s, marker=%s, mtu=%d, attempt=%d, notify=%s, hs_rx=%s, replies=%s]",
                         len(frames),
+                        len(outbound),
                         name,
                         mac,
                         frames[0][:5].hex().upper(),
                         frames[-1][:5].hex().upper(),
-                        "encrypted" if session_key is not None else "plain",
+                        session.mode if session is not None else "plain",
+                        marker_hex,
+                        mtu_size,
                         attempt,
                         notify_started,
+                        hs_rx[:3] or "none",
                         decoded_replies or "none",
                     )
                     return True
@@ -460,7 +566,7 @@ async def async_query_state(
             got_power = asyncio.Event()
             got_bri = asyncio.Event()
             notify_queue: asyncio.Queue[bytes] = asyncio.Queue()
-            session_key_holder: list[bytes | None] = [None]
+            session_holder: list[Any | None] = [None]
             handshake_done = False
 
             def _apply_plain_notify(plain: bytes) -> None:
@@ -479,13 +585,12 @@ async def async_query_state(
 
             def _on_notify(_sender: Any, data: bytearray) -> None:
                 raw = bytes(data)
-                key = session_key_holder[0]
-                if key is not None and len(raw) >= 20:
-                    try:
-                        _apply_plain_notify(decrypt_packet(raw[:20], key))
-                        return
-                    except Exception:  # noqa: BLE001
-                        return
+                session = session_holder[0]
+                if session is not None:
+                    decoded = session.decode(raw)
+                    if decoded is not None:
+                        _apply_plain_notify(decoded)
+                    return
                 if not handshake_done:
                     notify_queue.put_nowait(raw)
                 else:
@@ -504,22 +609,37 @@ async def async_query_state(
                     ),
                     timeout=6.0,
                 )
+                enc_version, _marker_hex = await _read_encryption_marker(client)
+                mtu_size = int(getattr(client, "mtu_size", 23) or 23)
+                max_payload = max(20, mtu_size - 3)
+
                 await client.start_notify(NOTIFY_CHAR_UUID, _on_notify)
                 notify_started = True
-                session_key = await _try_handshake(hass, mac, name, client, notify_queue)
-                session_key_holder[0] = session_key
+                session, _hs_rx = await _try_handshake(
+                    hass, mac, name, client, notify_queue, enc_version, max_payload
+                )
+                session_holder[0] = session
                 handshake_done = True
 
                 use_response = _resolve_write_with_response(client)
-                q_power = build_query_packet(0x01)
-                q_bri = build_query_packet(0x04)
-                if session_key is not None:
-                    q_power = encrypt_packet(q_power, session_key)
-                    q_bri = encrypt_packet(q_bri, session_key)
+                q_power_list = (
+                    session.encode(build_query_packet(0x01))
+                    if session is not None
+                    else [build_query_packet(0x01)]
+                )
+                q_bri_list = (
+                    session.encode(build_query_packet(0x04))
+                    if session is not None
+                    else [build_query_packet(0x04)]
+                )
 
-                await client.write_gatt_char(CHAR_UUID, q_power, response=use_response)
-                await asyncio.sleep(0.08)
-                await client.write_gatt_char(CHAR_UUID, q_bri, response=use_response)
+                for pkt in q_power_list:
+                    await client.write_gatt_char(CHAR_UUID, pkt, response=use_response)
+                    await asyncio.sleep(0.04)
+                await asyncio.sleep(0.06)
+                for pkt in q_bri_list:
+                    await client.write_gatt_char(CHAR_UUID, pkt, response=use_response)
+                    await asyncio.sleep(0.04)
                 try:
                     await asyncio.wait_for(
                         asyncio.gather(got_power.wait(), got_bri.wait()),
