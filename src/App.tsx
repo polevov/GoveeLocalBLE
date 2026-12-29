@@ -140,7 +140,7 @@ export function App() {
                     v{INTEGRATION_VERSION}
                   </span>
                   <span className="text-xs text-[#7D8594]">
-                    Home Assistant · HACS
+                    Home Assistant · Marketplace
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-[#9AA3B2]">
@@ -226,25 +226,25 @@ export function App() {
               <div className="flex items-center gap-2">
                 <FolderGit2 className="h-4 w-4 text-amber-400" />
                 <h2 className="font-display text-lg font-semibold text-white">
-                  1. Установка через HACS и автообновления
+                  1. Установка через Маркетплейс (HA 2026.11+) и автообновления
                 </h2>
               </div>
               <ol className="space-y-2.5 text-sm leading-relaxed text-[#C4CBD6]">
                 <li>
                   <span className="mr-2 font-mono text-xs text-amber-400">01</span>
-                  Опубликуйте этот репозиторий на GitHub — в корне уже лежат <span className="font-mono text-xs text-white">hacs.json</span>, <span className="font-mono text-xs text-white">README.md</span>, <span className="font-mono text-xs text-white">custom_components/govee_local_ble/</span> и workflow проверки HACS/Hassfest.
+                  Опубликуйте этот репозиторий на GitHub — в корне уже лежат <span className="font-mono text-xs text-white">hacs.json</span>, <span className="font-mono text-xs text-white">README.md</span>, <span className="font-mono text-xs text-white">custom_components/govee_local_ble/</span> и workflow проверки и авторелизов.
                 </li>
                 <li>
                   <span className="mr-2 font-mono text-xs text-amber-400">02</span>
-                  В Home Assistant откройте <strong className="font-medium text-white">HACS → Интеграции → ⋮ → Пользовательские репозитории</strong>, вставьте URL GitHub-репозитория, выберите категорию <strong className="font-medium text-white">Интеграция</strong> и нажмите <strong className="font-medium text-white">Добавить</strong>.
+                  В Home Assistant откройте <strong className="font-medium text-white">Настройки → Маркетплейс → ⋮ → Пользовательские репозитории</strong> (в старых версиях: <strong className="font-medium text-white">HACS → Интеграции</strong>), вставьте URL GitHub-репозитория, выберите категорию <strong className="font-medium text-white">Интеграция</strong> и нажмите <strong className="font-medium text-white">Добавить</strong>.
                 </li>
                 <li>
                   <span className="mr-2 font-mono text-xs text-amber-400">03</span>
-                  Найдите <strong className="font-medium text-white">Govee Local BLE</strong>, нажмите <strong className="font-medium text-white">Скачать</strong> и полностью перезапустите Home Assistant.
+                  Найдите <strong className="font-medium text-white">Govee Local BLE</strong>, нажмите <strong className="font-medium text-white">Установить</strong> и полностью перезапустите Home Assistant.
                 </li>
                 <li>
                   <span className="mr-2 font-mono text-xs text-amber-400">04</span>
-                  Версия в формате <span className="font-mono text-xs text-white">1.0.0.0</span> обновляется автоматически: workflow <span className="font-mono text-xs text-white">.github/workflows/release.yml</span> сам поднимает четвёртое число (<span className="font-mono text-xs text-white">1.0.0.0 → 1.0.0.1</span>), обновляет <span className="font-mono text-xs text-white">manifest.json</span> и создаёт GitHub Release — HACS показывает номер версии вместо хэша коммита. В GitHub включите <strong className="font-medium text-white">Settings → Actions → General → Workflow permissions → Read and write permissions</strong>.
+                  Версия в формате <span className="font-mono text-xs text-white">1.0.0.0</span> обновляется автоматически: workflow <span className="font-mono text-xs text-white">.github/workflows/release.yml</span> сам поднимает четвёртое число (<span className="font-mono text-xs text-white">1.0.0.0 → 1.0.0.1</span>), обновляет <span className="font-mono text-xs text-white">manifest.json</span> и создаёт GitHub Release — Маркетплейс показывает номер версии вместо хэша коммита. В GitHub включите <strong className="font-medium text-white">Settings → Actions → General → Workflow permissions → Read and write permissions</strong>.
                 </li>
               </ol>
               <p className="text-xs text-[#7D8594]">
@@ -336,7 +336,7 @@ export function App() {
 
               <div className="border-t border-white/[0.08] pt-4">
                 <h2 className="mb-2 px-2 font-mono text-[11px] uppercase tracking-wider text-[#7D8594]">
-                  GitHub / HACS
+                  GitHub / Marketplace
                 </h2>
                 <div className="space-y-0.5">
                   {repositoryGroup.map((file) => {
