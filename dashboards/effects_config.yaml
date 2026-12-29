@@ -1,0 +1,47 @@
+# Сводка настроек эффектов Govee Local BLE
+# Соответствует правилам из custom_components/govee_local_ble/scene_fetcher.py и crypto.py
+
+models:
+  R1630:
+    name: Govee Lantern Floor Lamp S
+    entity_id: light.gostinaia_floor_lamp
+    dashboard_card: dashboards/floor_lamp_r1630.yaml
+    hash_prefix: '#gfl-'
+    ble_encryption: v2_aes_128_gcm # маркер на характеристике 00010203-0405-0607-0809-0a0b0c0d2b12
+    rgb_format: 0x0D # RGBIC
+    scene_count: 107
+    scene_frame_prefix: 0xA3
+    scene_prefix_rules:
+      - remove: '0x50'
+        add: '0x58'
+    notes:
+      - 'Идентичные правила сцен применяются к H1630 (Govee Lantern Floor Lamp).'
+      - '10 музыкальных эффектов (Music: *) отсутствуют в библиотеке R1630 и исключены из карточки.'
+
+  H6022:
+    name: Govee Table Lamp 2
+    entity_id: light.lanmy_v_spalne
+    dashboard_card: dashboards/table_lamp_h6022.yaml
+    hash_prefix: '#sp-'
+    ble_encryption: v1_aes_128_ecb_rc4 # e701 / e702, PSK MakingLifeSmarte
+    rgb_format: 0x0D # RGBIC
+    scene_count: 96
+    scene_frame_prefix: 0xA3
+    scene_prefix_rules:
+      - remove: '0x41'
+        add: '0x58 0x5A'
+      - remove: '0x00'
+        add: '0x04'
+    notes:
+      - '4 музыкальных эффекта (Music: *) отсутствуют в библиотеке H6022 и исключены из карточки.'
+      - 'Добавлены отсутствовавшие ранее сцены: Рождество, Классическое Рождество, Тыквенный пряный, Кубик Рубика.'
+
+# Сервисы Home Assistant для обновления/перечитывания локальных сцен
+services:
+  fetch_scenes:
+    action: govee_local_ble.fetch_scenes
+    data:
+      sku: '' # пусто = все добавленные модели (или укажите R1630 / H6022)
+      translate_ru: true
+  reload_scenes:
+    action: govee_local_ble.reload_scenes

@@ -59,6 +59,14 @@
   ```
 - `govee_local_ble.reload_scenes` — перечитать локальные файлы `scenes_*.json` без перезапуска Home Assistant.
 
+## Карточки Lovelace и настройки эффектов
+
+Готовые карточки для дашборда Home Assistant (без `button_type: name`, с точными русскими названиями сцен и отдельными хэшами pop-up) сохранены в папке [`dashboards/`](dashboards/README.md):
+
+- [`dashboards/floor_lamp_r1630.yaml`](dashboards/floor_lamp_r1630.yaml) — `R1630` (`light.gostinaia_floor_lamp`, 107 сцен, `#gfl-*`)
+- [`dashboards/table_lamp_h6022.yaml`](dashboards/table_lamp_h6022.yaml) — `H6022` (`light.lanmy_v_spalne`, 96 сцен, `#sp-*`)
+- [`dashboards/effects_config.yaml`](dashboards/effects_config.yaml) — сводка настроек эффектов (шифрование v1/v2, префиксы `0xA3`, сервисы)
+
 ## Диагностика
 
 Если интеграция не появилась или лампа не отвечает, проверьте папку и журнал:

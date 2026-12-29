@@ -150,5 +150,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    """Unload a config entry and release any cached BLE session."""
+    from .ble import async_disconnect_device
+    from .const import CONF_ADDRESS
+
+    ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    addr = entry.data.get(CONF_ADDRESS)
+    if addr:
+        await async_disconnect_device(hass, str(addr))
+    return ok

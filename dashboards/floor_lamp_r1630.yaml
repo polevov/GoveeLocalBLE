@@ -1,0 +1,1182 @@
+# Govee Lantern Floor Lamp S (R1630) — 107 русских сцен
+# Интеграция: govee_local_ble (шифрование v2 AES-GCM, префикс сцен 0x50 -> 0x58)
+# Требуемые карточки интерфейса: mushroom-chips-card, bubble-card, button-card
+type: grid
+cards:
+  - type: tile
+    grid_options:
+      columns: full
+    entity: light.gostinaia_floor_lamp
+    vertical: false
+    tap_action:
+      action: toggle
+    features:
+      - type: light-brightness
+      - type: light-color-favorites
+    features_position: bottom
+  - type: vertical-stack
+    cards:
+      - type: custom:mushroom-chips-card
+        alignment: center
+        chips:
+          - type: template
+            icon: mdi:star
+            content: Основные
+            tap_action:
+              action: navigate
+              navigation_path: '#gfl-main'
+          - type: template
+            icon: mdi:pine-tree
+            content: Рождество
+            tap_action:
+              action: navigate
+              navigation_path: '#gfl-christmas'
+          - type: template
+            icon: mdi:weather-sunny
+            content: Времена года
+            tap_action:
+              action: navigate
+              navigation_path: '#gfl-seasons'
+          - type: template
+            icon: mdi:tree
+            content: Природа
+            tap_action:
+              action: navigate
+              navigation_path: '#gfl-nature'
+          - type: template
+            icon: mdi:weather-partly-cloudy
+            content: Погода
+            tap_action:
+              action: navigate
+              navigation_path: '#gfl-weather'
+          - type: template
+            icon: mdi:candle
+            content: Атмосфера
+            tap_action:
+              action: navigate
+              navigation_path: '#gfl-atmosphere'
+          - type: template
+            icon: mdi:party-popper
+            content: Праздники
+            tap_action:
+              action: navigate
+              navigation_path: '#gfl-holidays'
+          - type: template
+            icon: mdi:weather-night
+            content: Ночь и космос
+            tap_action:
+              action: navigate
+              navigation_path: '#gfl-night'
+          - type: template
+            icon: mdi:palette
+            content: Цвета
+            tap_action:
+              action: navigate
+              navigation_path: '#gfl-colors'
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#gfl-main'
+        header:
+          icon: mdi:star
+          title: '⭐ Основные эффекты'
+          show_separator: true
+        width: 95%
+        height: 85%
+        popup_mode: adaptive-dialog
+        show_header: false
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Рядом с тобой
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Рядом с тобой
+              - type: custom:button-card
+                name: Послеобеденный свет
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Послеобеденный свет
+              - type: custom:button-card
+                name: Радостный
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Радостный
+              - type: custom:button-card
+                name: Воодушевление
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Воодушевление
+              - type: custom:button-card
+                name: Энергичный
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Энергичный
+              - type: custom:button-card
+                name: Страсть
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Страсть
+              - type: custom:button-card
+                name: Умиротворение
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Умиротворение
+              - type: custom:button-card
+                name: Напряжение
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Напряжение
+              - type: custom:button-card
+                name: Работа
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Работа
+              - type: custom:button-card
+                name: Спорт
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Спорт
+              - type: custom:button-card
+                name: Сирена
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Сирена
+              - type: custom:button-card
+                name: Плавная грань
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Плавная грань
+              - type: custom:button-card
+                name: Переливы света
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Переливы света
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#gfl-christmas'
+        header:
+          icon: mdi:pine-tree
+          title: '🎄 Рождественские эффекты'
+          show_separator: true
+        width: 95%
+        height: 85%
+        popup_mode: adaptive-dialog
+        show_header: false
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Рождество
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Рождество
+              - type: custom:button-card
+                name: Рождество B
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Рождество B
+              - type: custom:button-card
+                name: Рождественская ёлка
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Рождественская ёлка
+              - type: custom:button-card
+                name: Леденец
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Леденец
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#gfl-seasons'
+        header:
+          icon: mdi:weather-sunny
+          title: '🌸 Времена года'
+          show_separator: true
+        width: 95%
+        height: 85%
+        popup_mode: adaptive-dialog
+        show_header: false
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Ранняя весна
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Ранняя весна
+              - type: custom:button-card
+                name: Весна
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Весна
+              - type: custom:button-card
+                name: Лето
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Лето
+              - type: custom:button-card
+                name: Лето B
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Лето B
+              - type: custom:button-card
+                name: Лимонное лето
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Лимонное лето
+              - type: custom:button-card
+                name: Осень
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Осень
+              - type: custom:button-card
+                name: Краски осени
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Краски осени
+              - type: custom:button-card
+                name: Зима
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Зима
+              - type: custom:button-card
+                name: Цветение сакуры
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Цветение сакуры
+              - type: custom:button-card
+                name: Цветочное поле
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Цветочное поле
+              - type: custom:button-card
+                name: Шелест листвы
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Шелест листвы
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#gfl-nature'
+        header:
+          icon: mdi:tree
+          title: '🌿 Природные эффекты'
+          show_separator: true
+        width: 95%
+        height: 85%
+        popup_mode: adaptive-dialog
+        show_header: false
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Северное сияние
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Северное сияние
+              - type: custom:button-card
+                name: Пляж
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Пляж
+              - type: custom:button-card
+                name: Глубокое море
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Глубокое море
+              - type: custom:button-card
+                name: Пустыня
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Пустыня
+              - type: custom:button-card
+                name: Земля
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Земля
+              - type: custom:button-card
+                name: Лес
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Лес
+              - type: custom:button-card
+                name: Ледник
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Ледник
+              - type: custom:button-card
+                name: Пруд с лотосами
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Пруд с лотосами
+              - type: custom:button-card
+                name: Тропический лес
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Тропический лес
+              - type: custom:button-card
+                name: Ручей
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Ручей
+              - type: custom:button-card
+                name: Водопад
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Водопад
+              - type: custom:button-card
+                name: Светлячок
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Светлячок
+              - type: custom:button-card
+                name: Волна
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Волна
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#gfl-weather'
+        header:
+          icon: mdi:weather-partly-cloudy
+          title: '⛅ Погода и время суток'
+          show_separator: true
+        width: 95%
+        height: 85%
+        popup_mode: adaptive-dialog
+        show_header: false
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Облачность
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Облачность
+              - type: custom:button-card
+                name: Пасмурный день
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Пасмурный день
+              - type: custom:button-card
+                name: Густой туман
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Густой туман
+              - type: custom:button-card
+                name: Гроза
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Гроза
+              - type: custom:button-card
+                name: Ветреный день
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Ветреный день
+              - type: custom:button-card
+                name: Солнечный день
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Солнечный день
+              - type: custom:button-card
+                name: Тёплое солнце
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Тёплое солнце
+              - type: custom:button-card
+                name: Утро
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Утро
+              - type: custom:button-card
+                name: Заря
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Заря
+              - type: custom:button-card
+                name: На рассвете
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: На рассвете
+              - type: custom:button-card
+                name: Рассвет
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Рассвет
+              - type: custom:button-card
+                name: Закат
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Закат
+              - type: custom:button-card
+                name: Закатное сияние
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Закатное сияние
+              - type: custom:button-card
+                name: Сумерки
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Сумерки
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#gfl-atmosphere'
+        header:
+          icon: mdi:candle
+          title: '🕯️ Атмосферные эффекты'
+          show_separator: true
+        width: 95%
+        height: 85%
+        popup_mode: adaptive-dialog
+        show_header: false
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Свет свечи
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Свет свечи
+              - type: custom:button-card
+                name: Свидание
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Свидание
+              - type: custom:button-card
+                name: Ужин
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Ужин
+              - type: custom:button-card
+                name: Страна грёз
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Страна грёз
+              - type: custom:button-card
+                name: Огонь
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Огонь
+              - type: custom:button-card
+                name: Исцеление
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Исцеление
+              - type: custom:button-card
+                name: Травяной
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Травяной
+              - type: custom:button-card
+                name: Отдых
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Отдых
+              - type: custom:button-card
+                name: Медитация
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Медитация
+              - type: custom:button-card
+                name: Загадочный
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Загадочный
+              - type: custom:button-card
+                name: Чтение
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Чтение
+              - type: custom:button-card
+                name: Романтика
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Романтика
+              - type: custom:button-card
+                name: Ночные напитки
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Ночные напитки
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#gfl-holidays'
+        header:
+          icon: mdi:party-popper
+          title: '🎉 Праздничные эффекты'
+          show_separator: true
+        width: 95%
+        height: 85%
+        popup_mode: adaptive-dialog
+        show_header: false
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: День рождения
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: День рождения
+              - type: custom:button-card
+                name: День защиты детей
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: День защиты детей
+              - type: custom:button-card
+                name: Пасха
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Пасха
+              - type: custom:button-card
+                name: День семьи
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: День семьи
+              - type: custom:button-card
+                name: День отца
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: День отца
+              - type: custom:button-card
+                name: День матери
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: День матери
+              - type: custom:button-card
+                name: Хэллоуин
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Хэллоуин
+              - type: custom:button-card
+                name: Привидение
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Привидение
+              - type: custom:button-card
+                name: Привидение B
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Привидение B
+              - type: custom:button-card
+                name: День святого Патрика
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: День святого Патрика
+              - type: custom:button-card
+                name: День благодарения
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: День благодарения
+              - type: custom:button-card
+                name: День святого Валентина
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: День святого Валентина
+              - type: custom:button-card
+                name: Вечеринка
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Вечеринка
+              - type: custom:button-card
+                name: Танцевальная вечеринка
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Танцевальная вечеринка
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#gfl-night'
+        header:
+          icon: mdi:weather-night
+          title: '🌙 Ночные и космические'
+          show_separator: true
+        width: 95%
+        height: 85%
+        popup_mode: adaptive-dialog
+        show_header: false
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Ночь
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Ночь
+              - type: custom:button-card
+                name: Ночник
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Ночник
+              - type: custom:button-card
+                name: Сон
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Сон
+              - type: custom:button-card
+                name: Звёздное небо
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Звёздное небо
+              - type: custom:button-card
+                name: Млечный Путь
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Млечный Путь
+              - type: custom:button-card
+                name: Лунная россыпь
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Лунная россыпь
+              - type: custom:button-card
+                name: Метеор
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Метеор
+              - type: custom:button-card
+                name: Меркурий
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Меркурий
+              - type: custom:button-card
+                name: Венера
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Венера
+              - type: custom:button-card
+                name: Марс
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Марс
+              - type: custom:button-card
+                name: Юпитер
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Юпитер
+              - type: custom:button-card
+                name: Сатурн
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Сатурн
+              - type: custom:button-card
+                name: Уран
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Уран
+              - type: custom:button-card
+                name: Нептун
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Нептун
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#gfl-colors'
+        header:
+          icon: mdi:palette
+          title: '🌈 Цветовые эффекты'
+          show_separator: true
+        width: 95%
+        height: 85%
+        popup_mode: adaptive-dialog
+        show_header: false
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Радуга
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Радуга
+              - type: custom:button-card
+                name: Разноцветный
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Разноцветный
+              - type: custom:button-card
+                name: Ягодный
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Ягодный
+              - type: custom:button-card
+                name: Цвета макаронс
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Цвета макаронс
+              - type: custom:button-card
+                name: Мята
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Мята
+              - type: custom:button-card
+                name: Лаванда
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Лаванда
+              - type: custom:button-card
+                name: Персик
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Персик
+              - type: custom:button-card
+                name: Арбуз
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Арбуз
+              - type: custom:button-card
+                name: Прохлада
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Прохлада
+              - type: custom:button-card
+                name: Тепло
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Тепло
+              - type: custom:button-card
+                name: Белый свет
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.gostinaia_floor_lamp
+                  data:
+                    effect: Белый свет

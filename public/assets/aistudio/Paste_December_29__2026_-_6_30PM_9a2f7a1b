@@ -1,0 +1,1066 @@
+type: grid
+cards:
+  - type: tile
+    grid_options:
+      columns: full
+    entity: light.lanmy_v_spalne
+    vertical: false
+    tap_action:
+      action: toggle
+    features:
+      - type: light-brightness
+      - type: light-color-favorites
+    features_position: bottom
+  - type: vertical-stack
+    cards:
+      - type: custom:mushroom-chips-card
+        chips:
+          - type: template
+            icon: mdi:star
+            content: Основные
+            tap_action:
+              action: navigate
+              navigation_path: '#main'
+          - type: template
+            icon: mdi:pine-tree
+            content: Рождество
+            tap_action:
+              action: navigate
+              navigation_path: '#christmas'
+          - type: template
+            icon: mdi:weather-sunny
+            content: Времена года
+            tap_action:
+              action: navigate
+              navigation_path: '#seasons'
+          - type: template
+            icon: mdi:tree
+            content: Природа
+            tap_action:
+              action: navigate
+              navigation_path: '#nature'
+          - type: template
+            icon: mdi:weather-night
+            content: Атмосфера
+            tap_action:
+              action: navigate
+              navigation_path: '#atmosphere'
+          - type: template
+            icon: mdi:party-popper
+            content: Праздники
+            tap_action:
+              action: navigate
+              navigation_path: '#holidays'
+          - type: template
+            icon: mdi:bed
+            content: Ночные
+            tap_action:
+              action: navigate
+              navigation_path: '#night'
+          - type: template
+            icon: mdi:palette
+            content: Цвета
+            tap_action:
+              action: navigate
+              navigation_path: '#colors'
+        alignment: center
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#main'
+        header:
+          icon: mdi:star
+          title: ⭐ Основные эффекты
+          show_separator: true
+        width: 95%
+        height: 85%
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Сопровождение
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Accompany
+              - type: custom:button-card
+                name: Полдень
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Afternoon
+              - type: custom:button-card
+                name: Дыхание
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Breathe
+              - type: custom:button-card
+                name: Вспышка
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Flash
+              - type: custom:button-card
+                name: Гарри
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Gary
+              - type: custom:button-card
+                name: Радость
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Joyful
+              - type: custom:button-card
+                name: Джуди
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Judy
+              - type: custom:button-card
+                name: Ник
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Nick
+              - type: custom:button-card
+                name: ZDP Дуэт
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: ZDP Duo
+              - type: custom:button-card
+                name: ZDP Трио
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: ZDP Trio
+        popup_mode: adaptive-dialog
+        button_type: name
+        show_header: false
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#christmas'
+        header:
+          icon: mdi:pine-tree
+          title: 🎄 Рождественские эффекты
+          show_separator: true
+        width: 95%
+        height: 85%
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Трость
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Candy Cane
+              - type: custom:button-card
+                name: Трость B
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Candy Cane B
+              - type: custom:button-card
+                name: Шары
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Christmas Baubles
+              - type: custom:button-card
+                name: Колокол
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Christmas Bell
+              - type: custom:button-card
+                name: Сочельник
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Christmas Eve
+              - type: custom:button-card
+                name: Подарок
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Christmas Gift
+              - type: custom:button-card
+                name: Носок
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Christmas Stocking
+              - type: custom:button-card
+                name: Полоска
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Christmas Stripe
+              - type: custom:button-card
+                name: Полоска B
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Christmas Stripe B
+              - type: custom:button-card
+                name: Полоска C
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Christmas Stripe C
+              - type: custom:button-card
+                name: Полоска D
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Christmas Stripe D
+              - type: custom:button-card
+                name: Ёлка
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Christmas Tree
+              - type: custom:button-card
+                name: Венок
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Christmas Wreath
+              - type: custom:button-card
+                name: Пряник
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Gingerbread Man
+              - type: custom:button-card
+                name: Санта
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Santa Claus
+              - type: custom:button-card
+                name: Шапка
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Santa Hat
+        popup_mode: adaptive-dialog
+        button_type: name
+        show_header: false
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#seasons'
+        header:
+          icon: mdi:weather-sunny
+          title: 🌸 Времена года
+          show_separator: true
+        width: 95%
+        height: 85%
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Весна
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Spring
+              - type: custom:button-card
+                name: Весенний ветер
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Spring Wind
+              - type: custom:button-card
+                name: Лето
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Summer
+              - type: custom:button-card
+                name: Осень
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Fall
+              - type: custom:button-card
+                name: Зима
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Winter
+              - type: custom:button-card
+                name: Сакура
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Cherry blossoms
+              - type: custom:button-card
+                name: Лепестки
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Falling Petals
+              - type: custom:button-card
+                name: Снежинка
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Snow flake
+              - type: custom:button-card
+                name: Снежный дом
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Snow House
+              - type: custom:button-card
+                name: Дождь
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Raining
+        popup_mode: adaptive-dialog
+        button_type: name
+        show_header: false
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#nature'
+        header:
+          icon: mdi:tree
+          title: 🌿 Природные эффекты
+          show_separator: true
+        width: 95%
+        height: 85%
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Аврора
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Aurora
+              - type: custom:button-card
+                name: Пустыня
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Desert
+              - type: custom:button-card
+                name: Земля
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Earth
+              - type: custom:button-card
+                name: Лес
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Forest
+              - type: custom:button-card
+                name: Горный лес
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Mountain Forest
+              - type: custom:button-card
+                name: Озеро
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Lake
+              - type: custom:button-card
+                name: Океан
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Ocean
+              - type: custom:button-card
+                name: Небо
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Sky
+              - type: custom:button-card
+                name: Карстовая пещера
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Karst Cave
+              - type: custom:button-card
+                name: Аквариум
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Fish tank
+              - type: custom:button-card
+                name: Золотая рыбка
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Goldfish
+              - type: custom:button-card
+                name: Перо
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Feather
+        popup_mode: adaptive-dialog
+        button_type: name
+        show_header: false
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#atmosphere'
+        header:
+          icon: mdi:weather-night
+          title: 🕯️ Атмосферные эффекты
+          show_separator: true
+        width: 95%
+        height: 85%
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Сказка
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Dreamland
+              - type: custom:button-card
+                name: Сон
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Dreamlike
+              - type: custom:button-card
+                name: Огонь
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Fire
+              - type: custom:button-card
+                name: Светлячок
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Firefly
+              - type: custom:button-card
+                name: Исцеление
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Healing
+              - type: custom:button-card
+                name: Сердцебиение
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Heartbeat
+              - type: custom:button-card
+                name: Ароматы кухни
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Kitchen Aromas
+              - type: custom:button-card
+                name: Отдых
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Leisure
+              - type: custom:button-card
+                name: Утро
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Morning
+              - type: custom:button-card
+                name: Объятия
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Mother's Hug
+              - type: custom:button-card
+                name: Тайна
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Mysterious
+              - type: custom:button-card
+                name: Яд
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Poison
+              - type: custom:button-card
+                name: Чтение
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Reading
+              - type: custom:button-card
+                name: Свежесть
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Refreshing
+              - type: custom:button-card
+                name: Покой
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Soothing
+              - type: custom:button-card
+                name: Качели
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Swing
+              - type: custom:button-card
+                name: Поезд
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Train
+        popup_mode: adaptive-dialog
+        button_type: name
+        show_header: false
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#holidays'
+        header:
+          icon: mdi:party-popper
+          title: 🎉 Праздничные эффекты
+          show_separator: true
+        width: 95%
+        height: 85%
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Хэллоуин
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Halloween
+              - type: custom:button-card
+                name: Ведьмы
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Halloween Witches
+              - type: custom:button-card
+                name: Кладбище
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Grim Graveyard
+              - type: custom:button-card
+                name: Призрак
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Ghost
+              - type: custom:button-card
+                name: Летучие мыши
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Lightning Bats
+              - type: custom:button-card
+                name: Пасха
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Easter Egg
+              - type: custom:button-card
+                name: День Св. Патрика
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Saint Patrick's Day
+              - type: custom:button-card
+                name: День Благодарения
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Thanksgiving
+              - type: custom:button-card
+                name: День Валентина
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Valentine's Day
+              - type: custom:button-card
+                name: Энергия
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: 'Music: Energic'
+              - type: custom:button-card
+                name: Ритм
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: 'Music: Rhythm'
+              - type: custom:button-card
+                name: Перекаты
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: 'Music: Rolling'
+              - type: custom:button-card
+                name: Спектр
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: 'Music: Spectrum'
+        popup_mode: adaptive-dialog
+        button_type: name
+        show_header: false
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#night'
+        header:
+          icon: mdi:bed
+          title: 🌙 Ночные эффекты
+          show_separator: true
+        width: 95%
+        height: 85%
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Ночь
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Night
+              - type: custom:button-card
+                name: Ночной свет
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Night Light
+              - type: custom:button-card
+                name: Звёздное небо
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Starry Sky
+              - type: custom:button-card
+                name: Млечный путь
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Milky Way
+              - type: custom:button-card
+                name: Юпитер
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Jupiter
+              - type: custom:button-card
+                name: Марс
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Mars
+              - type: custom:button-card
+                name: Уран
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Uranus
+              - type: custom:button-card
+                name: Венера
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Venus
+        popup_mode: adaptive-dialog
+        button_type: name
+        show_header: false
+      - type: custom:bubble-card
+        card_type: pop-up
+        hash: '#colors'
+        header:
+          icon: mdi:palette
+          title: 🌈 Цветовые эффекты
+          show_separator: true
+        width: 95%
+        height: 85%
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                name: Радуга
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Rainbow
+              - type: custom:button-card
+                name: Градиент
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Gradient
+              - type: custom:button-card
+                name: Граффити
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Graffiti
+              - type: custom:button-card
+                name: Калейдоскоп
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Smudge
+              - type: custom:button-card
+                name: Волна
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Wave
+              - type: custom:button-card
+                name: Переплетение
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Interlaced
+              - type: custom:button-card
+                name: Белый свет
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: White Light
+              - type: custom:button-card
+                name: Восход
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Sunrise
+              - type: custom:button-card
+                name: Закат
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Sunset
+              - type: custom:button-card
+                name: Вечернее сияние
+                tap_action:
+                  action: call-service
+                  service: light.turn_on
+                  target:
+                    entity_id: light.lanmy_v_spalne
+                  data:
+                    effect: Sunset Glow
+        popup_mode: adaptive-dialog
+        button_type: name
+        show_header: false
