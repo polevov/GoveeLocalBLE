@@ -359,7 +359,8 @@ async def async_send_frames(
                         if session_key is not None
                         else frames
                     )
-                    await asyncio.wait_for(_write_frames(client, outbound), timeout=6.0)
+                    write_timeout = max(8.0, len(outbound) * 0.6 + 4.0)
+                    await asyncio.wait_for(_write_frames(client, outbound), timeout=write_timeout)
 
                     decoded_replies: list[str] = []
                     for pkt in raw_replies:
@@ -373,11 +374,12 @@ async def async_send_frames(
 
                     _LOGGER.info(
                         "Govee Local BLE: sent %d frame(s) to %s (%s) "
-                        "[first=%s, auth=%s, attempt=%d, notify=%s, replies=%s]",
+                        "[first=%s, last=%s, auth=%s, attempt=%d, notify=%s, replies=%s]",
                         len(frames),
                         name,
                         mac,
-                        frames[0][:4].hex().upper(),
+                        frames[0][:5].hex().upper(),
+                        frames[-1][:5].hex().upper(),
                         "encrypted" if session_key is not None else "plain",
                         attempt,
                         notify_started,

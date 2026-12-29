@@ -60,20 +60,61 @@ def translate_scene_name(name: str) -> str:
     return cleaned
 
 
-def encode_effect_frames(scene_code: int, scence_param_b64: str | None) -> list[str]:
+# Per-model adjustments applied to decoded scenceParam before framing into A3 packets.
+# Derived from AlgoClaw/Govee model_specific_parameters.json and verified on H6022
+# hardware (wez/govee2mqtt PR #716): sending the generic 0x02 prefix to H6022 is
+# silently ignored by the lamp.
+_GENERIC_SCENE_RULE: tuple[int, tuple[tuple[bytes, bytes], ...]] = (
+    0xA3,
+    ((b"", b"\x02"),),
+)
+SCENE_PREFIX_RULES: dict[str, tuple[int, tuple[tuple[bytes, bytes], ...]]] = {
+    "H6022": (0xA3, ((b"\x41", b"\x58\x5A"), (b"\x00", b"\x04"))),
+    "H6066": (0xA3, ((b"\x12\x00\x00\x00\x00", b"\x04"), (b"\x1D", b""))),
+    "H6065": (
+        0xA3,
+        ((b"\x12\x00\x0C\x00\x0F", b"\x04"), (b"\x12\x00\x00\x00\x00", b"\x04")),
+    ),
+    "H6092": (0xA3, ((b"\x21", b"\x56\x0B"),)),
+    "H6052": (0xA3, ((b"\x01\x11", b"\x07"),)),
+    "H610A": (0xA3, ()),
+    "H6079": (0xA3, ()),
+    "H70C4": (0xA4, ()),
+}
+
+
+def _apply_scene_prefix_rule(sku: str, param_bytes: bytes) -> tuple[int, bytes]:
+    line_prefix, rules = SCENE_PREFIX_RULES.get(sku.strip().upper(), _GENERIC_SCENE_RULE)
+    for remove_prefix, add_prefix in rules:
+        if param_bytes.startswith(remove_prefix):
+            return line_prefix, add_prefix + param_bytes[len(remove_prefix) :]
+    return line_prefix, param_bytes
+
+
+def _chunk_multi_packets(line_prefix: int, payload: bytes) -> list[str]:
+    """Chunk transformed scene bytes into 20-byte A3/A4 multi-packet hex frames."""
+    total_chunks = math.ceil((len(payload) + 2) / 17)
+    stream = bytes([0x01, total_chunks & 0xFF]) + payload
+    frames: list[str] = []
+    for idx in range(total_chunks):
+        chunk = stream[idx * 17 : (idx + 1) * 17]
+        index_byte = 0xFF if idx == total_chunks - 1 else idx
+        frames.append(build_packet([line_prefix, index_byte] + list(chunk)).hex().upper())
+    return frames
+
+
+def encode_effect_frames(
+    scene_code: int,
+    scence_param_b64: str | None,
+    sku: str = "",
+) -> list[str]:
     """Encode Govee lightEffects entry into 20-byte XOR-checksummed hex frames."""
     frames: list[str] = []
     if scence_param_b64:
         try:
-            param_bytes = base64.b64decode(scence_param_b64.strip())
-            total_len = len(param_bytes) + 3
-            total_chunks = math.ceil(total_len / 17)
-            stream = bytes([0x01, total_chunks & 0xFF, 0x02]) + param_bytes
-            for idx in range(total_chunks):
-                chunk = stream[idx * 17 : (idx + 1) * 17]
-                index_byte = 0xFF if idx == total_chunks - 1 else idx
-                payload = [0xA3, index_byte] + list(chunk)
-                frames.append(build_packet(payload).hex().upper())
+            raw_bytes = base64.b64decode(scence_param_b64.strip())
+            line_prefix, transformed = _apply_scene_prefix_rule(sku, raw_bytes)
+            frames.extend(_chunk_multi_packets(line_prefix, transformed))
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Skipping malformed scenceParam for code=%s: %s", scene_code, err)
 
@@ -83,7 +124,78 @@ def encode_effect_frames(scene_code: int, scence_param_b64: str | None) -> list[
     return frames
 
 
-def parse_library_payload(payload: Any, translate_ru: bool = True) -> dict[str, list[str]]:
+def repair_cached_scenes(
+    sku: str,
+    scenes: dict[str, list[str]],
+) -> tuple[dict[str, list[str]], int]:
+    """Migrate cached scenes_<SKU>.json files that were encoded with the generic 0x02 prefix."""
+    clean_sku = sku.strip().upper()
+    if clean_sku not in SCENE_PREFIX_RULES or not scenes:
+        return scenes, 0
+
+    repaired: dict[str, list[str]] = {}
+    changed_count = 0
+    for name, hex_frames in scenes.items():
+        if not hex_frames:
+            repaired[name] = hex_frames
+            continue
+        parsed: list[bytes] = []
+        valid = True
+        for hx in hex_frames:
+            try:
+                parsed.append(bytes.fromhex(hx))
+            except ValueError:
+                valid = False
+                break
+        if not valid or len(parsed) < 2:
+            repaired[name] = hex_frames
+            continue
+
+        # Identify legacy generic framing: a3 00 01 <n> 02 <raw...>
+        first = parsed[0]
+        if (
+            len(first) == 20
+            and first[0] == 0xA3
+            and first[1] == 0x00
+            and first[2] == 0x01
+            and first[4] == 0x02
+        ):
+            multi_frames: list[bytes] = []
+            tail_frames: list[str] = []
+            in_multi = True
+            for idx, pkt in enumerate(parsed):
+                if in_multi and len(pkt) == 20 and pkt[0] == 0xA3:
+                    multi_frames.append(pkt)
+                    if pkt[1] == 0xFF:
+                        in_multi = False
+                else:
+                    in_multi = False
+                    tail_frames.append(hex_frames[idx])
+
+            stream = bytearray()
+            stream.extend(multi_frames[0][4:19])
+            for pkt in multi_frames[1:]:
+                stream.extend(pkt[2:19])
+            if stream and stream[0] == 0x02:
+                raw_payload = bytes(stream[1:])
+                line_prefix, rules = SCENE_PREFIX_RULES[clean_sku]
+                if any(raw_payload.startswith(rem) for rem, _ in rules) or not rules:
+                    _, transformed = _apply_scene_prefix_rule(clean_sku, raw_payload)
+                    new_frames = _chunk_multi_packets(line_prefix, transformed) + tail_frames
+                    if new_frames != hex_frames:
+                        repaired[name] = new_frames
+                        changed_count += 1
+                        continue
+        repaired[name] = hex_frames
+
+    return repaired, changed_count
+
+
+def parse_library_payload(
+    payload: Any,
+    translate_ru: bool = True,
+    sku: str = "",
+) -> dict[str, list[str]]:
     """Parse data.categories / result.Ok / categories arrays from Govee scene library."""
     categories: list[Any] = []
     if isinstance(payload, dict):
@@ -142,7 +254,7 @@ def parse_library_payload(payload: Any, translate_ru: bool = True) -> dict[str, 
                 used_names[display_name] = seen + 1
                 unique_name = display_name if seen == 0 else f"{display_name} ({seen + 1})"
 
-                frames = encode_effect_frames(scene_code, param_str)
+                frames = encode_effect_frames(scene_code, param_str, sku=sku)
                 if frames:
                     out[unique_name] = frames
 
@@ -184,7 +296,7 @@ async def async_fetch_and_save_scenes(
             _LOGGER.warning("Govee Local BLE: failed fetching %s: %s", candidate, err)
             continue
 
-        scenes = parse_library_payload(payload, translate_ru=translate_ru)
+        scenes = parse_library_payload(payload, translate_ru=translate_ru, sku=clean_sku)
         if scenes:
             out_path = target_dir / f"scenes_{clean_sku}.json"
             await hass.async_add_executor_job(_write_json_sync, out_path, scenes)

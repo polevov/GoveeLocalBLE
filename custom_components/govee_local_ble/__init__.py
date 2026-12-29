@@ -17,7 +17,7 @@ from .const import (
     SCENES_BY_MODEL,
     SCENES_FALLBACK,
 )
-from .scene_fetcher import async_fetch_and_save_scenes
+from .scene_fetcher import _write_json_sync, async_fetch_and_save_scenes, repair_cached_scenes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,16 +41,34 @@ def _read_json_scenes(path: Path) -> dict[str, list[str]]:
     return cleaned
 
 
+def _load_and_repair_model_scenes(sku: str, path: Path) -> dict[str, list[str]]:
+    scenes = _read_json_scenes(path)
+    if not scenes:
+        return {}
+    repaired, changed = repair_cached_scenes(sku, scenes)
+    if changed > 0:
+        try:
+            _write_json_sync(path, repaired)
+            _LOGGER.info(
+                "Govee Local BLE: migrated %d cached scene(s) for %s to per-model prefix format",
+                changed,
+                sku,
+            )
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("Govee Local BLE: failed saving migrated %s: %s", path.name, err)
+    return repaired
+
+
 def _read_all_scenes_sync(base_dir: Path) -> dict[str, dict[str, list[str]]]:
     result: dict[str, dict[str, list[str]]] = {
         "default": _read_json_scenes(base_dir / SCENES_FALLBACK),
     }
     for model, filename in SCENES_BY_MODEL.items():
-        result[model] = _read_json_scenes(base_dir / filename)
+        result[model] = _load_and_repair_model_scenes(model, base_dir / filename)
     for extra in base_dir.glob("scenes_*.json"):
         key = extra.stem.replace("scenes_", "", 1).upper()
         if key and key not in result:
-            result[key] = _read_json_scenes(extra)
+            result[key] = _load_and_repair_model_scenes(key, extra)
     return result
 
 
