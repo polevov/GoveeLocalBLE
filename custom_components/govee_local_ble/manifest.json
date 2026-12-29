@@ -1,0 +1,50 @@
+{
+  "domain": "govee_local_ble",
+  "name": "Govee Local BLE",
+  "bluetooth": [
+    {
+      "local_name": "Govee_H6022*"
+    },
+    {
+      "local_name": "ihoment_H6022*"
+    },
+    {
+      "local_name": "GBK_H6022*"
+    },
+    {
+      "local_name": "Govee_R1630*"
+    },
+    {
+      "local_name": "ihoment_R1630*"
+    },
+    {
+      "local_name": "GBK_R1630*"
+    },
+    {
+      "local_name": "Govee_H1630*"
+    },
+    {
+      "local_name": "ihoment_H1630*"
+    },
+    {
+      "local_name": "GBK_H1630*"
+    },
+    {
+      "local_name": "Govee_*"
+    },
+    {
+      "local_name": "ihoment_*"
+    },
+    {
+      "local_name": "GBK_*"
+    }
+  ],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth"
+  ],
+  "documentation": "https://www.home-assistant.io/integrations/bluetooth/",
+  "iot_class": "local_polling",
+  "version": "1.4.0"
+}

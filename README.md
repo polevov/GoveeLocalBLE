@@ -1,11 +1,63 @@
-<div align="center">
+# Govee Local BLE
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Локальная интеграция для **Home Assistant** для управления лампами **Govee** по Bluetooth LE напрямую через штатный **ESPHome Bluetooth Proxy** (без облака Govee, без HACS-надстроек вроде Pyscript и без правок YAML на ESP32).
 
-  <h1>Built with AI Studio</h2>
+Проверено на моделях:
+- **Govee Table Lamp 2 (`H6022`)** — 96 сцен (все переведены на русский)
+- **Govee Lantern Floor Lamp (`R1630` / `H1630`)** — 107 сцен (все переведены на русский)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Что умеет
+- Автоматическое обнаружение ламп через `bluetooth_proxy` (`esp32_ble_tracker:` + `bluetooth_proxy: active: true`)
+- Включение/выключение, яркость и цвет RGB (`0x0D` для RGBIC / `0x02` для классических моделей)
+- **Автозагрузка официальных сцен** при первом добавлении лампы (без логина и ключа API, как в `govee2mqtt`, с заголовком `AppVersion: 6.4.01`)
+- Поставка **без встроенных файлов сцен** — каждая модель скачивает и кэширует `scenes_<SKU>.json` локально и дальше работает полностью офлайн
+- Встроенный **русский перевод** всех названий сцен и интерфейса
+- Фоновый опрос статуса вкл/выкл и яркости каждые 30 секунд (`0xAA 0x01` / `0xAA 0x04` через notify `...2b10`)
+- Иконки сущностей (`mdi:lamp` для `H6022`, `mdi:floor-lamp` для `R1630`) и локальные иконки `brand/icon.png` (Home Assistant 2026.3+)
+- Поддержка любого количества ламп — ESP32 подключается только на момент отправки команды и сразу освобождает BLE-слот
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Установка через HACS (с автообновлением)
 
-</div>
+1. Откройте **HACS → Интеграции → ⋮ → Пользовательские репозитории**.
+2. Вставьте ссылку на этот GitHub-репозиторий, выберите категорию **Интеграция** и нажмите **Добавить**.
+3. Найдите **Govee Local BLE** в списке, нажмите **Скачать** и **перезапустите Home Assistant**.
+4. Для получения автоматических уведомлений об обновлениях создавайте в GitHub новый тег/Release (например `v1.4.1`) после обновления поля `"version"` в `custom_components/govee_local_ble/manifest.json`.
+
+## Ручная установка
+
+1. Скопируйте папку `custom_components/govee_local_ble` в `/config/custom_components/govee_local_ble/`.
+2. **Полностью перезапустите** Home Assistant.
+
+## Настройка
+
+1. На плате ESP32 достаточно стандартного универсального конфига:
+   ```yaml
+   esp32_ble_tracker:
+
+   bluetooth_proxy:
+     active: true
+   ```
+   В `esp32-c5.yaml` ничего специально для Govee добавлять не нужно.
+2. Перейдите в **Настройки → Устройства и службы**. Найденные лампы `H6022` / `R1630` появятся автоматически — нажмите **Настроить** (или добавьте вручную через **Добавить интеграцию → Govee Local BLE**).
+3. В окне добавления можно выбрать модель (`H6022` / `R1630`), формат RGB-пакета (`RGBIC 0x0D`), шкалу яркости (`0–100%` / `0–255`) и опрос статуса.
+4. При первом запуске интеграция сама скачает сцены и сохранит их в `/config/custom_components/govee_local_ble/scenes_<SKU>.json` на русском языке.
+
+## Сервисы
+
+- `govee_local_ble.fetch_scenes` — скачать или обновить сцены с `app2.govee.com` без логина и ключа API:
+  ```yaml
+  action: govee_local_ble.fetch_scenes
+  data:
+    sku: R1630          # необязательно: пусто = все добавленные модели
+    translate_ru: true  # переводить названия на русский
+  ```
+- `govee_local_ble.reload_scenes` — перечитать локальные файлы `scenes_*.json` без перезапуска Home Assistant.
+
+## Диагностика
+
+Если интеграция не появилась или лампа не отвечает, проверьте папку и журнал:
+
+```bash
+ls -la /config/custom_components/govee_local_ble/
+ha core logs | grep -iE "govee_local_ble|bleak|bluetooth_proxy" | tail -n 30
+```

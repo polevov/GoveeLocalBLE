@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "bluetooth_confirm": {
+        "title": "Найдена лампа Govee BLE",
+        "description": "Добавить лампу {name} ({address}) через Bluetooth / Proxy?",
+        "data": {
+          "name": "Название лампы",
+          "model": "Модель (выбор файла сцен)",
+          "rgb_mode": "Формат RGB-пакета",
+          "brightness_scale": "Шкала яркости",
+          "enable_polling": "Опрашивать статус вкл/выкл (каждые 30 с)"
+        }
+      },
+      "user": {
+        "title": "Добавить лампу Govee Local BLE",
+        "description": "Выберите найденную лампу или введите её BLE MAC вручную.",
+        "data": {
+          "address": "BLE MAC или устройство",
+          "name": "Название (необязательно)",
+          "model": "Модель (выбор файла сцен)",
+          "rgb_mode": "Формат RGB-пакета",
+          "brightness_scale": "Шкала яркости",
+          "enable_polling": "Опрашивать статус вкл/выкл (каждые 30 с)"
+        }
+      }
+    },
+    "error": {
+      "invalid_address": "Укажите корректный BLE MAC (например A4:C1:38:12:34:56)."
+    },
+    "abort": {
+      "already_configured": "Эта лампа уже добавлена."
+    }
+  },
+  "services": {
+    "reload_scenes": {
+      "name": "Перезагрузить scenes*.json",
+      "description": "Обновляет списки эффектов для H6022 и R1630 без перезапуска Home Assistant."
+    },
+    "fetch_scenes": {
+      "name": "Скачать сцены (как govee2mqtt)",
+      "description": "Загружает библиотеку сцен Govee без логина и ключа API (app2.govee.com) и сохраняет локально в scenes_<SKU>.json.",
+      "fields": {
+        "sku": {
+          "name": "SKU модели",
+          "description": "Например H6022 или R1630 (пусто — скачать для всех добавленных ламп)."
+        },
+        "translate_ru": {
+          "name": "Переводить на русский",
+          "description": "Автоматически переводит названия сцен на русский язык."
+        }
+      }
+    }
+  }
+}

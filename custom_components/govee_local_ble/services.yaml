@@ -1,0 +1,19 @@
+reload_scenes:
+  name: "Перезагрузить анимации (scenes*.json)"
+  description: "Читает обновлённые файлы scenes_H6022.json, scenes_R1630.json и scenes.json без перезапуска HA."
+
+fetch_scenes:
+  name: "Скачать сцены (как govee2mqtt)"
+  description: "Скачивает библиотеку сцен Govee без логина/API-ключа и сохраняет локально в scenes_<SKU>.json."
+  fields:
+    sku:
+      name: "SKU модели"
+      description: "Например H6022 или R1630 (если пусто — для всех добавленных ламп)."
+      example: "R1630"
+      selector:
+        text:
+    translate_ru:
+      name: "Переводить на русский"
+      default: true
+      selector:
+        boolean:

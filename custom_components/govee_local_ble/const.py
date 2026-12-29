@@ -1,0 +1,32 @@
+"""Constants for the Govee Local BLE integration."""
+
+DOMAIN = "govee_local_ble"
+PLATFORMS = ["light"]
+
+CONF_ADDRESS = "address"
+CONF_NAME = "name"
+CONF_MODEL = "model"
+CONF_RGB_MODE = "rgb_mode"
+CONF_BRIGHTNESS_SCALE = "brightness_scale"
+CONF_ENABLE_POLLING = "enable_polling"
+
+MODEL_AUTO = "auto"
+MODEL_H6022 = "H6022"
+MODEL_R1630 = "R1630"
+
+RGB_MODE_RGBIC = "rgbic"
+RGB_MODE_STANDARD = "standard"
+
+BRI_SCALE_PERCENT = "percent"
+BRI_SCALE_BYTE = "byte"
+
+CHAR_UUID = "00010203-0405-0607-0809-0a0b0c0d2b11"
+NOTIFY_CHAR_UUID = "00010203-0405-0607-0809-0a0b0c0d2b10"
+FRAME_DELAY_SEC = 0.035
+POLL_INTERVAL_SEC = 30
+
+SCENES_FALLBACK = "scenes.json"
+SCENES_BY_MODEL = {
+    MODEL_H6022: "scenes_H6022.json",
+    MODEL_R1630: "scenes_R1630.json",
+}

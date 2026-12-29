@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "bluetooth_confirm": {
+        "title": "Discovered Govee BLE Lamp",
+        "description": "Add {name} ({address}) via Bluetooth / Proxy?",
+        "data": {
+          "name": "Lamp name",
+          "model": "Model (scene library)",
+          "rgb_mode": "RGB packet format",
+          "brightness_scale": "Brightness scale",
+          "enable_polling": "Poll on/off & brightness status (every 30 s)"
+        }
+      },
+      "user": {
+        "title": "Add Govee Local BLE Lamp",
+        "description": "Select a discovered lamp or enter its BLE MAC address.",
+        "data": {
+          "address": "BLE MAC or device",
+          "name": "Name (optional)",
+          "model": "Model (scene library)",
+          "rgb_mode": "RGB packet format",
+          "brightness_scale": "Brightness scale",
+          "enable_polling": "Poll on/off & brightness status (every 30 s)"
+        }
+      }
+    },
+    "error": {
+      "invalid_address": "Enter a valid BLE MAC address (e.g. A4:C1:38:12:34:56)."
+    },
+    "abort": {
+      "already_configured": "This lamp is already configured."
+    }
+  },
+  "services": {
+    "reload_scenes": {
+      "name": "Reload scenes*.json",
+      "description": "Reload effect definitions for H6022 and R1630 without restarting HA."
+    },
+    "fetch_scenes": {
+      "name": "Fetch scenes (like govee2mqtt)",
+      "description": "Downloads public Govee scene library (no login/API key) and caches it offline in scenes_<SKU>.json.",
+      "fields": {
+        "sku": {
+          "name": "Model SKU",
+          "description": "e.g. H6022 or R1630 (leave empty to fetch for all configured lamps)."
+        },
+        "translate_ru": {
+          "name": "Translate to Russian",
+          "description": "Translate known effect names to Russian."
+        }
+      }
+    }
+  }
+}
