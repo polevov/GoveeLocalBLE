@@ -96,8 +96,12 @@ def build_query_packet(sub_cmd: int) -> bytes:
     return build_packet([0xAA, sub_cmd])
 
 
+def _get_store(hass: HomeAssistant) -> dict[str, Any]:
+    return hass.data.setdefault(DOMAIN, {})
+
+
 def _get_lock(hass: HomeAssistant, address: str) -> asyncio.Lock:
-    store = hass.data.setdefault(DOMAIN, {})
+    store = _get_store(hass)
     locks: dict[str, asyncio.Lock] = store.setdefault("locks", {})
     key = address.upper()
     if key not in locks:
@@ -105,8 +109,17 @@ def _get_lock(hass: HomeAssistant, address: str) -> asyncio.Lock:
     return locks[key]
 
 
+def _get_poll_lock(hass: HomeAssistant) -> asyncio.Lock:
+    store = _get_store(hass)
+    lock: asyncio.Lock | None = store.get("poll_lock")
+    if lock is None:
+        lock = asyncio.Lock()
+        store["poll_lock"] = lock
+    return lock
+
+
 async def _wait_cooldown(hass: HomeAssistant, mac: str) -> None:
-    store = hass.data.setdefault(DOMAIN, {})
+    store = _get_store(hass)
     last_disc: dict[str, float] = store.setdefault("last_disconnect", {})
     prev = last_disc.get(mac)
     if prev is None:
@@ -117,7 +130,7 @@ async def _wait_cooldown(hass: HomeAssistant, mac: str) -> None:
 
 
 def _mark_disconnected(hass: HomeAssistant, mac: str) -> None:
-    store = hass.data.setdefault(DOMAIN, {})
+    store = _get_store(hass)
     last_disc: dict[str, float] = store.setdefault("last_disconnect", {})
     last_disc[mac] = asyncio.get_running_loop().time()
 
@@ -163,6 +176,18 @@ async def _write_frames(
         await asyncio.sleep(POST_WRITE_FLUSH_SEC)
 
 
+def _format_gatt_summary(client: BleakClientWithServiceCache) -> str:
+    items: list[str] = []
+    try:
+        for service in client.services:
+            for char in service.characteristics:
+                props = ",".join(str(p) for p in getattr(char, "properties", ()))
+                items.append(f"{char.uuid} [{props}]")
+    except Exception:  # noqa: BLE001
+        return "unavailable"
+    return "; ".join(items) if items else "empty"
+
+
 async def async_send_frames(
     hass: HomeAssistant,
     address: str,
@@ -174,73 +199,83 @@ async def async_send_frames(
         return False
 
     mac = address.upper()
+    store = _get_store(hass)
+    store["active_commands"] = int(store.get("active_commands", 0)) + 1
     lock = _get_lock(hass, mac)
-    async with lock:
-        last_err: Exception | None = None
-        for attempt, use_cache in enumerate((True, False), start=1):
-            await _wait_cooldown(hass, mac)
-            ble_device = bluetooth.async_ble_device_from_address(hass, mac, connectable=True)
-            if ble_device is None:
-                passive = bluetooth.async_ble_device_from_address(hass, mac, connectable=False)
-                if passive is not None:
-                    _LOGGER.warning(
-                        "Govee Local BLE: device %s (%s) is visible only as non-connectable; "
-                        "check that ESPHome bluetooth_proxy has 'active: true' and free connection slots",
+    try:
+        async with lock:
+            last_err: Exception | None = None
+            for attempt, use_cache in enumerate((True, False), start=1):
+                await _wait_cooldown(hass, mac)
+                ble_device = bluetooth.async_ble_device_from_address(hass, mac, connectable=True)
+                if ble_device is None:
+                    passive = bluetooth.async_ble_device_from_address(hass, mac, connectable=False)
+                    if passive is not None:
+                        _LOGGER.warning(
+                            "Govee Local BLE: device %s (%s) is visible only as non-connectable; "
+                            "check that ESPHome bluetooth_proxy has 'active: true' and free connection slots",
+                            name,
+                            mac,
+                        )
+                    else:
+                        _LOGGER.warning(
+                            "Govee Local BLE: device %s (%s) is not reachable via Bluetooth / Proxy",
+                            name,
+                            mac,
+                        )
+                    return False
+
+                client = None
+                try:
+                    client = await asyncio.wait_for(
+                        establish_connection(
+                            BleakClientWithServiceCache,
+                            ble_device,
+                            ble_device.name or name,
+                            max_attempts=2,
+                            use_services_cache=use_cache,
+                        ),
+                        timeout=12.0,
+                    )
+                    await asyncio.wait_for(_write_frames(client, frames), timeout=6.0)
+                    _LOGGER.info(
+                        "Govee Local BLE: sent %d frame(s) to %s (%s) [first=%s, attempt=%d]",
+                        len(frames),
                         name,
                         mac,
+                        frames[0][:4].hex().upper(),
+                        attempt,
                     )
-                else:
+                    return True
+                except Exception as err:  # noqa: BLE001
+                    last_err = err
+                    gatt_info = _format_gatt_summary(client) if client is not None else "not connected"
                     _LOGGER.warning(
-                        "Govee Local BLE: device %s (%s) is not reachable via Bluetooth / Proxy",
+                        "Govee Local BLE write attempt %d failed for %s (%s, cache=%s): %s | chars: %s",
+                        attempt,
                         name,
                         mac,
+                        use_cache,
+                        err,
+                        gatt_info,
                     )
-                return False
+                finally:
+                    if client is not None:
+                        try:
+                            await asyncio.wait_for(client.disconnect(), timeout=3.0)
+                        except Exception:  # noqa: BLE001
+                            pass
+                    _mark_disconnected(hass, mac)
 
-            client = None
-            try:
-                client = await establish_connection(
-                    BleakClientWithServiceCache,
-                    ble_device,
-                    ble_device.name or name,
-                    max_attempts=2,
-                    use_services_cache=use_cache,
-                )
-                await _write_frames(client, frames)
-                _LOGGER.debug(
-                    "Govee Local BLE: sent %d frame(s) to %s (%s) [attempt=%d, cache=%s]",
-                    len(frames),
-                    name,
-                    mac,
-                    attempt,
-                    use_cache,
-                )
-                return True
-            except Exception as err:  # noqa: BLE001
-                last_err = err
-                _LOGGER.warning(
-                    "Govee Local BLE write attempt %d failed for %s (%s, cache=%s): %s",
-                    attempt,
-                    name,
-                    mac,
-                    use_cache,
-                    err,
-                )
-            finally:
-                if client is not None:
-                    try:
-                        await client.disconnect()
-                    except Exception:  # noqa: BLE001
-                        pass
-                _mark_disconnected(hass, mac)
-
-        _LOGGER.error(
-            "Govee Local BLE write failed for %s (%s) after retries: %s",
-            name,
-            mac,
-            last_err,
-        )
-        return False
+            _LOGGER.error(
+                "Govee Local BLE write failed for %s (%s) after retries: %s",
+                name,
+                mac,
+                last_err,
+            )
+            return False
+    finally:
+        store["active_commands"] = max(0, int(store.get("active_commands", 1)) - 1)
 
 
 async def async_query_state(
@@ -249,75 +284,90 @@ async def async_query_state(
     name: str,
     bri_scale: str = "percent",
 ) -> dict[str, int | bool | None] | None:
-    """Query live power (0xAA 0x01) and brightness (0xAA 0x04) via BLE notify."""
+    """Query live power (0xAA 0x01) and brightness (0xAA 0x04) via BLE notify.
+
+    Strictly serialized (1 lamp at a time) with short timeouts so polling can never
+    exhaust ESP32-C5 proxy slots or block user turn_on/turn_off commands.
+    """
     mac = address.upper()
-    lock = _get_lock(hass, mac)
-    if lock.locked():
-        # Skip polling if a control command is already in flight
+    store = _get_store(hass)
+    if int(store.get("active_commands", 0)) > 0:
         return None
 
-    async with lock:
-        await _wait_cooldown(hass, mac)
-        ble_device = bluetooth.async_ble_device_from_address(hass, mac, connectable=True)
-        if ble_device is None:
+    poll_lock = _get_poll_lock(hass)
+    lock = _get_lock(hass, mac)
+    if poll_lock.locked() or lock.locked():
+        # Never stack multiple simultaneous BLE polls on the same ESP32 proxy
+        return None
+
+    async with poll_lock:
+        if int(store.get("active_commands", 0)) > 0 or lock.locked():
             return None
-
-        state: dict[str, int | bool | None] = {"is_on": None, "brightness": None}
-        got_power = asyncio.Event()
-        got_bri = asyncio.Event()
-
-        def _on_notify(_sender: Any, data: bytearray) -> None:
-            if len(data) < 3 or data[0] != 0xAA:
-                return
-            if data[1] == 0x01:
-                state["is_on"] = data[2] == 0x01
-                got_power.set()
-            elif data[1] == 0x04:
-                raw_val = int(data[2])
-                if bri_scale == BRI_SCALE_BYTE:
-                    state["brightness"] = max(0, min(255, raw_val))
-                else:
-                    state["brightness"] = max(0, min(255, round(raw_val * 255 / 100)))
-                got_bri.set()
-
-        client = None
-        notify_started = False
-        try:
-            client = await establish_connection(
-                BleakClientWithServiceCache,
-                ble_device,
-                ble_device.name or name,
-                max_attempts=2,
-                use_services_cache=True,
-            )
-            await client.start_notify(NOTIFY_CHAR_UUID, _on_notify)
-            notify_started = True
-            use_response = _resolve_write_with_response(client)
-            await client.write_gatt_char(CHAR_UUID, build_query_packet(0x01), response=use_response)
-            await asyncio.sleep(0.08)
-            await client.write_gatt_char(CHAR_UUID, build_query_packet(0x04), response=use_response)
-            try:
-                await asyncio.wait_for(
-                    asyncio.gather(got_power.wait(), got_bri.wait()),
-                    timeout=1.5,
-                )
-            except asyncio.TimeoutError:
-                pass
-            if state["is_on"] is None and state["brightness"] is None:
+        async with lock:
+            await _wait_cooldown(hass, mac)
+            ble_device = bluetooth.async_ble_device_from_address(hass, mac, connectable=True)
+            if ble_device is None:
                 return None
-            return state
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Govee Local BLE poll skipped for %s (%s): %s", name, mac, err)
-            return None
-        finally:
-            if client is not None:
-                if notify_started:
+
+            state: dict[str, int | bool | None] = {"is_on": None, "brightness": None}
+            got_power = asyncio.Event()
+            got_bri = asyncio.Event()
+
+            def _on_notify(_sender: Any, data: bytearray) -> None:
+                if len(data) < 3 or data[0] != 0xAA:
+                    return
+                if data[1] == 0x01:
+                    state["is_on"] = data[2] == 0x01
+                    got_power.set()
+                elif data[1] == 0x04:
+                    raw_val = int(data[2])
+                    if bri_scale == BRI_SCALE_BYTE:
+                        state["brightness"] = max(0, min(255, raw_val))
+                    else:
+                        state["brightness"] = max(0, min(255, round(raw_val * 255 / 100)))
+                    got_bri.set()
+
+            client = None
+            notify_started = False
+            try:
+                client = await asyncio.wait_for(
+                    establish_connection(
+                        BleakClientWithServiceCache,
+                        ble_device,
+                        ble_device.name or name,
+                        max_attempts=1,
+                        use_services_cache=True,
+                    ),
+                    timeout=6.0,
+                )
+                await client.start_notify(NOTIFY_CHAR_UUID, _on_notify)
+                notify_started = True
+                use_response = _resolve_write_with_response(client)
+                await client.write_gatt_char(CHAR_UUID, build_query_packet(0x01), response=use_response)
+                await asyncio.sleep(0.08)
+                await client.write_gatt_char(CHAR_UUID, build_query_packet(0x04), response=use_response)
+                try:
+                    await asyncio.wait_for(
+                        asyncio.gather(got_power.wait(), got_bri.wait()),
+                        timeout=1.5,
+                    )
+                except asyncio.TimeoutError:
+                    pass
+                if state["is_on"] is None and state["brightness"] is None:
+                    return None
+                return state
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.debug("Govee Local BLE poll skipped for %s (%s): %s", name, mac, err)
+                return None
+            finally:
+                if client is not None:
+                    if notify_started:
+                        try:
+                            await asyncio.wait_for(client.stop_notify(NOTIFY_CHAR_UUID), timeout=2.0)
+                        except Exception:  # noqa: BLE001
+                            pass
                     try:
-                        await client.stop_notify(NOTIFY_CHAR_UUID)
+                        await asyncio.wait_for(client.disconnect(), timeout=3.0)
                     except Exception:  # noqa: BLE001
                         pass
-                try:
-                    await client.disconnect()
-                except Exception:  # noqa: BLE001
-                    pass
-            _mark_disconnected(hass, mac)
+                _mark_disconnected(hass, mac)

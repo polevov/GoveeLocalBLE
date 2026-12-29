@@ -9,7 +9,7 @@
           "model": "Model (scene library)",
           "rgb_mode": "RGB packet format",
           "brightness_scale": "Brightness scale",
-          "enable_polling": "Poll on/off & brightness status (every 30 s)"
+          "enable_polling": "Poll on/off & brightness status (every 2 min)"
         }
       },
       "user": {
@@ -21,7 +21,7 @@
           "model": "Model (scene library)",
           "rgb_mode": "RGB packet format",
           "brightness_scale": "Brightness scale",
-          "enable_polling": "Poll on/off & brightness status (every 30 s)"
+          "enable_polling": "Poll on/off & brightness status (every 2 min)"
         }
       }
     },

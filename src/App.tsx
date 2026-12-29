@@ -217,7 +217,7 @@ export function App() {
                   Двусторонняя связь
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#9AA3B2]">
-                  Фоновый опрос питания и яркости каждые 30 секунд (<span className="font-mono text-xs text-[#D6DBE3]">notify ...2b10</span>), иконки сущностей и локальный брендинг.
+                  Фоновый опрос питания и яркости каждые 2 минуты (<span className="font-mono text-xs text-[#D6DBE3]">notify ...2b10</span>), иконки сущностей и локальный брендинг.
                 </p>
               </div>
             </section>
